@@ -106,8 +106,10 @@ export function VoiceDashboard({
     return data.find(item => item.bulan.toLowerCase().includes('total') || item.bulan.toLowerCase().includes('rata-rata'));
   }, [data]);
 
+  const isFiltered = filteredData.length !== data.length;
+
   const avgHandleTime = useMemo(() => {
-    if (summaryRow?.rataWaktu) {
+    if (!isFiltered && summaryRow?.rataWaktu) {
       const raw = summaryRow.rataWaktu.trim();
       const parts = raw.split(':');
       if (parts.length === 3) {
@@ -115,39 +117,80 @@ export function VoiceDashboard({
       }
       return raw;
     }
-    return '00:04:01';
-  }, [summaryRow]);
+    if (chartData.length > 0 && chartData[0]?.rataWaktu) {
+      const raw = chartData[0].rataWaktu.trim();
+      const parts = raw.split(':');
+      if (parts.length === 3) {
+        return parts.map(p => p.padStart(2, '0')).join(':');
+      }
+      return raw;
+    }
+    return '00:04:02';
+  }, [summaryRow, isFiltered, chartData]);
 
   const totalDijawab = useMemo(() => {
-    if (summaryRow && summaryRow.panggilanDijawab) return summaryRow.panggilanDijawab;
-    const monthlyRows = data.filter(item => !(item.bulan.toLowerCase().includes('total') || item.bulan.toLowerCase().includes('rata-rata')));
-    return monthlyRows.reduce((acc, curr) => acc + (curr.panggilanDijawab || 0), 0);
-  }, [summaryRow, data]);
+    if (!isFiltered && summaryRow && summaryRow.panggilanDijawab) return summaryRow.panggilanDijawab;
+    return chartData.reduce((acc, curr) => acc + (curr.panggilanDijawab || 0), 0);
+  }, [summaryRow, isFiltered, chartData]);
 
   const totalTuntas = useMemo(() => {
-    if (summaryRow && summaryRow.tuntas) return summaryRow.tuntas;
-    const monthlyRows = data.filter(item => !(item.bulan.toLowerCase().includes('total') || item.bulan.toLowerCase().includes('rata-rata')));
-    return monthlyRows.reduce((acc, curr) => acc + (curr.tuntas || 0), 0);
-  }, [summaryRow, data]);
+    if (!isFiltered && summaryRow && summaryRow.tuntas) return summaryRow.tuntas;
+    return chartData.reduce((acc, curr) => acc + (curr.tuntas || 0), 0);
+  }, [summaryRow, isFiltered, chartData]);
 
-  // Data Tidak Terselesaikan pada Layanan CC 165 (Kolom M11 & N11)
+  // Data Tidak Terselesaikan pada Layanan CC 165
   const disposisiInfo = useMemo(() => {
-    if (summaryRow) {
+    if (!isFiltered && summaryRow) {
       const persen = summaryRow.persenDisposisi ? summaryRow.persenDisposisi.trim() : '0,38%';
       const count = typeof summaryRow.disposisi === 'number' && !isNaN(summaryRow.disposisi)
         ? new Intl.NumberFormat('id-ID').format(summaryRow.disposisi)
-        : '4.614';
+        : '5.114';
       return `${persen} (${count} Tiket)`;
     }
-    const monthlyRows = data.filter(item => !(item.bulan.toLowerCase().includes('total') || item.bulan.toLowerCase().includes('rata-rata')));
-    if (monthlyRows.length > 0) {
-      const totalDisposisi = monthlyRows.reduce((acc, curr) => acc + (curr.disposisi || 0), 0);
-      const totalLayanan = monthlyRows.reduce((acc, curr) => acc + (curr.total || 0), 0);
+    if (chartData.length > 0) {
+      const totalDisposisi = chartData.reduce((acc, curr) => acc + (curr.disposisi || 0), 0);
+      const totalLayanan = chartData.reduce((acc, curr) => acc + (curr.total || 0), 0);
       const pct = totalLayanan > 0 ? ((totalDisposisi / totalLayanan) * 100).toFixed(2).replace('.', ',') + '%' : '0,38%';
-      return `${pct} (${new Intl.NumberFormat('id-ID').format(totalDisposisi || 4614)} Tiket)`;
+      return `${pct} (${new Intl.NumberFormat('id-ID').format(totalDisposisi)} Tiket)`;
     }
-    return '0,38% (4.614 Tiket)';
-  }, [summaryRow, data]);
+    return '0,38% (5.114 Tiket)';
+  }, [summaryRow, isFiltered, chartData]);
+
+  // Dynamic period label from traffic call monthly rows
+  const periodInfo = useMemo(() => {
+    const monthlyRows = chartData.filter(
+      (item) => !(item.bulan.toLowerCase().includes('total') || item.bulan.toLowerCase().includes('rata-rata'))
+    );
+    if (monthlyRows.length === 0) {
+      return {
+        full: 'Januari - Oktober 2026',
+        short: 'Jan - Okt 2026',
+        sd: 'Januari sd Oktober 2026'
+      };
+    }
+    const first = monthlyRows[0].bulan.trim();
+    const last = monthlyRows[monthlyRows.length - 1].bulan.trim();
+    if (first === last) {
+      return { full: first, short: first, sd: first };
+    }
+    const firstParts = first.split(/\s+/);
+    const lastParts = last.split(/\s+/);
+    const firstMonth = firstParts[0] || first;
+    const lastMonth = lastParts[0] || last;
+    const year = lastParts[1] || firstParts[1] || '2026';
+    const shortMap: Record<string, string> = {
+      januari: 'Jan', februari: 'Feb', maret: 'Mar', april: 'Apr',
+      mei: 'Mei', juni: 'Jun', juli: 'Jul', agustus: 'Agu',
+      september: 'Sep', oktober: 'Okt', november: 'Nov', desember: 'Des'
+    };
+    const firstShort = shortMap[firstMonth.toLowerCase()] || firstMonth.slice(0, 3);
+    const lastShort = shortMap[lastMonth.toLowerCase()] || lastMonth.slice(0, 3);
+    return {
+      full: `${firstMonth} - ${lastMonth} ${year}`,
+      short: `${firstShort} - ${lastShort} ${year}`,
+      sd: `${firstMonth} sd ${lastMonth} ${year}`
+    };
+  }, [chartData]);
 
   // Format persentase 2 digit desimal (koma)
   const formatPct = (val: number) => {
@@ -163,11 +206,11 @@ export function VoiceDashboard({
     const monthlyRows = chartData.filter(
       (item) => !(item.bulan.toLowerCase().includes('total') || item.bulan.toLowerCase().includes('rata-rata'))
     );
-    const monthCount = monthlyRows.length || 9;
-    const avgMonthlyCalls = totalMasuk > 0 ? Math.round(totalMasuk / monthCount) : 141705;
+    const monthCount = monthlyRows.length || 10;
+    const avgMonthlyCalls = totalMasuk > 0 ? Math.round(totalMasuk / monthCount) : 153375;
 
-    let peakMonth = { bulan: 'Januari', panggilanMasuk: 162450 };
-    let lowestMonth = { bulan: 'Februari', panggilanMasuk: 128340 };
+    let peakMonth = { bulan: 'Februari 2026', panggilanMasuk: 220195 };
+    let lowestMonth = { bulan: 'Agustus 2026', panggilanMasuk: 123202 };
 
     if (monthlyRows.length > 0) {
       peakMonth = monthlyRows.reduce((prev, curr) =>
@@ -178,7 +221,7 @@ export function VoiceDashboard({
       , monthlyRows[0]);
     }
 
-    const slaKurang20 = summaryRow?.dijawabKurang20 || '91,43%';
+    const slaKurang20 = summaryRow?.dijawabKurang20 || '89,44%';
     const topInfo = categoryData.informasi?.[0] || {
       topik: 'Perbaikan data identitas peserta (NIK, nama, tanggal lahir, jenis kelamin dan alamat)',
       jumlah: 193213,
@@ -342,7 +385,7 @@ export function VoiceDashboard({
               <div className="mt-4 pt-3 border-t border-blue-100/80 flex items-center justify-between text-xs">
                 <span className="text-slate-500 text-[11px]">Periode Data</span>
                 <span className="inline-flex items-center gap-1 font-bold bg-blue-100/70 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200/60 text-[11px]">
-                  Januari - September 2026
+                  {periodInfo.full}
                 </span>
               </div>
             </div>
@@ -423,11 +466,11 @@ export function VoiceDashboard({
                   <span>Komposisi Kategori Layanan</span>
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Distribusi pemanfaatan dari 3 kategori utama (Jan - Sep 2026)
+                  Distribusi pemanfaatan dari 3 kategori utama ({periodInfo.short})
                 </p>
               </div>
               <span className="text-[10px] font-bold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100/80 shrink-0">
-                Total: {new Intl.NumberFormat('id-ID').format(categoryStackedData.total || 1203928)}
+                Total: {new Intl.NumberFormat('id-ID').format(categoryStackedData.total || 1344569)}
               </span>
             </div>
 
@@ -571,6 +614,15 @@ export function VoiceDashboard({
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 10, fontWeight: 600, fill: '#64748b' }}
+                  tickFormatter={(v: string) => {
+                    const monthOnly = String(v).replace(/\s*\d{4}$/, '').trim();
+                    const shortMap: Record<string, string> = {
+                      januari: 'Jan', februari: 'Feb', maret: 'Mar', april: 'Apr',
+                      mei: 'Mei', juni: 'Jun', juli: 'Jul', agustus: 'Agu',
+                      september: 'Sep', oktober: 'Okt', november: 'Nov', desember: 'Des'
+                    };
+                    return shortMap[monthOnly.toLowerCase()] || monthOnly.slice(0, 3);
+                  }}
                   dy={6}
                 />
                 <YAxis
@@ -613,6 +665,7 @@ export function VoiceDashboard({
       <CategoryBreakdown 
         categoryData={categoryData} 
         categoryTotals={categoryStackedData}
+        periodLabel={periodInfo.sd}
       />
 
       {/* Full-Width Table View */}
@@ -624,7 +677,7 @@ export function VoiceDashboard({
               Data Lengkap Panggilan CC 165
             </h3>
             <span className="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-semibold border border-blue-100">
-              {filteredData.filter(d => !d.bulan.toLowerCase().includes('total') && !d.bulan.toLowerCase().includes('rata-rata')).length || 7} Bulan
+              {filteredData.filter(d => !d.bulan.toLowerCase().includes('total') && !d.bulan.toLowerCase().includes('rata-rata')).length || 10} Bulan
             </span>
           </div>
 
@@ -754,7 +807,7 @@ export function VoiceDashboard({
             </h3>
           </div>
           <span className="text-[11px] text-slate-500 font-medium">
-            Jan – Sep 2026
+            {periodInfo.short}
           </span>
         </div>
 
@@ -826,7 +879,7 @@ export function VoiceDashboard({
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Rata-Rata Kepuasan ({insightMetrics.avgSurveyPct}):</strong> Performa kepuasan layanan konsisten berada di atas <strong>91%</strong> sepanjang Jan–Sep 2026.
+                  <strong>Rata-Rata Kepuasan ({insightMetrics.avgSurveyPct}):</strong> Performa kepuasan layanan konsisten berada di atas <strong>91%</strong> sepanjang {periodInfo.short}.
                 </span>
               </li>
               <li className="flex items-start gap-2">

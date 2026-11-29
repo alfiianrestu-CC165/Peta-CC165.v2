@@ -20,7 +20,8 @@ import {
   BarChart3,
   Layers,
   Sparkles,
-  Info
+  Info,
+  ExternalLink
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -395,7 +396,7 @@ export function SocialMediaDashboard({
 
       {/* View Filter Toggles */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
           <button
             onClick={() => setViewMode('all')}
             className={cn(
@@ -429,6 +430,21 @@ export function SocialMediaDashboard({
           >
             VIKA (Voice Interaktif JKN)
           </button>
+          <a
+            href="https://bpjskscc.jasnita.co.id/wallboard-sosmed"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 sm:gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-700 hover:text-red-600 hover:bg-white hover:shadow-xs border border-transparent hover:border-slate-200 group"
+            title="Buka Wallboard Live Report Media Sosial CC 165"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+            </span>
+            <Activity size={14} className="text-red-500" />
+            <span className="capitalize">live report</span>
+            <ExternalLink size={12} className="text-slate-400 group-hover:text-red-500 transition-colors" />
+          </a>
         </div>
 
         {searchTerm && (

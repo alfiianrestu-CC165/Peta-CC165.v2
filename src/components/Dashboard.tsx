@@ -210,17 +210,32 @@ export function Dashboard({ user, onLogout }: DashboardProps = {}) {
       compPct,
       total
     };
-  }, [chartData]);
+  }, [chartData, summaryRow, searchTerm]);
 
-  const totalMasuk = useMemo(() => summaryRow ? summaryRow.panggilanMasuk : chartData.reduce((sum, item) => sum + (item.panggilanMasuk || 0), 0), [summaryRow, chartData]);
-  const persenDijawab = useMemo(() => summaryRow ? summaryRow.persenDijawab : '0%', [summaryRow]);
+  const totalMasuk = useMemo(() => {
+    if (!searchTerm.trim() && summaryRow) return summaryRow.panggilanMasuk;
+    return chartData.reduce((sum, item) => sum + (item.panggilanMasuk || 0), 0);
+  }, [summaryRow, chartData, searchTerm]);
+
+  const persenDijawab = useMemo(() => {
+    if (!searchTerm.trim() && summaryRow) return summaryRow.persenDijawab;
+    const masuk = chartData.reduce((sum, item) => sum + (item.panggilanMasuk || 0), 0);
+    const dijawab = chartData.reduce((sum, item) => sum + (item.panggilanDijawab || 0), 0);
+    if (masuk > 0) {
+      return ((dijawab / masuk) * 100).toFixed(2).replace('.', ',') + '%';
+    }
+    return '0%';
+  }, [summaryRow, chartData, searchTerm]);
+
   const rataTuntas = useMemo(() => {
-    if (summaryRow && summaryRow.persenTuntas) return summaryRow.persenTuntas;
-    const validRows = chartData.filter(d => d.persenTuntas);
-    if (!validRows.length) return '0%';
-    const sum = validRows.reduce((acc, c) => acc + (parseFloat((c.persenTuntas || '').replace('%', '').replace(',', '.')) || 0), 0);
-    return (sum / validRows.length).toFixed(1) + '%';
-  }, [summaryRow, chartData]);
+    if (!searchTerm.trim() && summaryRow && summaryRow.persenTuntas) return summaryRow.persenTuntas;
+    const total = chartData.reduce((sum, item) => sum + (item.total || 0), 0);
+    const tuntas = chartData.reduce((sum, item) => sum + (item.tuntas || 0), 0);
+    if (total > 0) {
+      return ((tuntas / total) * 100).toFixed(2).replace('.', ',') + '%';
+    }
+    return '0%';
+  }, [summaryRow, chartData, searchTerm]);
 
   const isCurrentTabRefreshing = activeTab === 'voice' ? loading : socialRefreshing;
 

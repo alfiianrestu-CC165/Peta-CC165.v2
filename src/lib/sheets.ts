@@ -19,6 +19,7 @@ import {
 } from '../types';
 
 export const SHEET_ID = '1MjFAlH-fl2Y5acLWgNqQcX6E7nYfEol2gi6bHHfvH0U';
+export const GVIZ_URL_TRAFFIC_CALL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('traffic call')}`;
 const CSV_URL_MAIN = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
 const CSV_URL_CATEGORY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=801320162`;
 export const CSV_URL_REGIONAL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1804505187`;
@@ -26,6 +27,21 @@ export const CSV_URL_SEGMENT = `https://docs.google.com/spreadsheets/d/${SHEET_I
 export const CSV_URL_SURVEY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=survei%20kepuasan&range=A1:K12&headers=0`;
 export const GVIZ_URL_SOCIAL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Data%20Pemanfaatan%20Media%20Sosial`;
 export const GVIZ_URL_SOCIAL_TOPICS = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Topik%20medsos`;
+
+// Fallback data matching sheet "traffic call"
+export const DEFAULT_TRAFFIC_CALL_DATA: DataRow[] = [
+  { rowNumber: 2, bulan: 'Januari 2026', panggilanMasuk: 207737, panggilanDijawab: 200725, persenDijawab: '96,62%', rataWaktu: '0:03:58', dijawabKurang20: '77,88%', informasi: 156194, permintaan: 20143, pengaduan: 1137, total: 177474, tuntas: 176756, persenTuntas: '99,60%', disposisi: 718, persenDisposisi: '0,40%' },
+  { rowNumber: 3, bulan: 'Februari 2026', panggilanMasuk: 220195, panggilanDijawab: 200306, persenDijawab: '90,97%', rataWaktu: '0:04:12', dijawabKurang20: '61,70%', informasi: 152617, permintaan: 22815, pengaduan: 1974, total: 177406, tuntas: 176527, persenTuntas: '99,50%', disposisi: 879, persenDisposisi: '0,50%' },
+  { rowNumber: 4, bulan: 'Maret 2026', panggilanMasuk: 134379, panggilanDijawab: 133900, persenDijawab: '99,64%', rataWaktu: '0:04:04', dijawabKurang20: '97,94%', informasi: 107434, permintaan: 14110, pengaduan: 782, total: 122326, tuntas: 121813, persenTuntas: '99,58%', disposisi: 513, persenDisposisi: '0,42%' },
+  { rowNumber: 5, bulan: 'April 2026', panggilanMasuk: 148071, panggilanDijawab: 146631, persenDijawab: '99,03%', rataWaktu: '0:04:00', dijawabKurang20: '95,02%', informasi: 115697, permintaan: 16281, pengaduan: 992, total: 132970, tuntas: 132525, persenTuntas: '99,67%', disposisi: 445, persenDisposisi: '0,33%' },
+  { rowNumber: 6, bulan: 'Mei 2026', panggilanMasuk: 139817, panggilanDijawab: 137982, persenDijawab: '98,69%', rataWaktu: '0:04:03', dijawabKurang20: '92,18%', informasi: 108310, permintaan: 16002, pengaduan: 991, total: 125303, tuntas: 124768, persenTuntas: '99,57%', disposisi: 535, persenDisposisi: '0,43%' },
+  { rowNumber: 7, bulan: 'Juni 2026', panggilanMasuk: 137865, panggilanDijawab: 136880, persenDijawab: '99,29%', rataWaktu: '0:03:55', dijawabKurang20: '97,04%', informasi: 109814, permintaan: 13727, pengaduan: 1148, total: 124689, tuntas: 124223, persenTuntas: '99,63%', disposisi: 466, persenDisposisi: '0,37%' },
+  { rowNumber: 8, bulan: 'Juli 2026', panggilanMasuk: 128904, panggilanDijawab: 127992, persenDijawab: '99,29%', rataWaktu: '0:03:58', dijawabKurang20: '97,02%', informasi: 102029, permintaan: 13823, pengaduan: 899, total: 116751, tuntas: 116394, persenTuntas: '99,69%', disposisi: 357, persenDisposisi: '0,31%' },
+  { rowNumber: 9, bulan: 'Agustus 2026', panggilanMasuk: 123202, panggilanDijawab: 121848, persenDijawab: '98,90%', rataWaktu: '0:04:03', dijawabKurang20: '93,92%', informasi: 96106, permintaan: 13415, pengaduan: 1363, total: 110884, tuntas: 110512, persenTuntas: '99,66%', disposisi: 372, persenDisposisi: '0,34%' },
+  { rowNumber: 10, bulan: 'September 2026', panggilanMasuk: 130096, panggilanDijawab: 128812, persenDijawab: '99,01%', rataWaktu: '0:04:04', dijawabKurang20: '95,63%', informasi: 101691, permintaan: 12543, pengaduan: 1891, total: 116125, tuntas: 115796, persenTuntas: '99,72%', disposisi: 329, persenDisposisi: '0,28%' },
+  { rowNumber: 11, bulan: 'Oktober 2026', panggilanMasuk: 163481, panggilanDijawab: 159322, persenDijawab: '97,46%', rataWaktu: '0:04:02', dijawabKurang20: '86,03%', informasi: 123464, permintaan: 15446, pengaduan: 1731, total: 140641, tuntas: 140141, persenTuntas: '99,64%', disposisi: 500, persenDisposisi: '0,36%' },
+  { rowNumber: 12, bulan: 'Total/Rata-Rata', panggilanMasuk: 1533747, panggilanDijawab: 1494398, persenDijawab: '97,43%', rataWaktu: '0:04:02', dijawabKurang20: '89,44%', informasi: 1173356, permintaan: 158305, pengaduan: 12908, total: 1344569, tuntas: 1339455, persenTuntas: '99,62%', disposisi: 5114, persenDisposisi: '0,38%' },
+];
 
 // Metadata definitions for 7 segments
 export const SEGMENT_METADATA: Record<string, { fullName: string; description: string; color: string }> = {
@@ -90,51 +106,119 @@ const DEFAULT_CATEGORY_DATA: CategoryBreakdownData = {
     { topik: 'Perubahan Nama Bayi', jumlah: 10255, persen: '7,18%', persenVal: 7.18 }
   ],
   totals: {
-    informasi: 1049892,
-    permintaan: 142859,
-    pengaduan: 11177,
-    total: 1203928
+    informasi: 1173356,
+    permintaan: 158305,
+    pengaduan: 12908,
+    total: 1344569
   }
 };
 
-// Fetch main voice calls dataset (Monthly)
+function normalizePercentDisplay(raw: string): string {
+  const s = (raw || '').trim();
+  if (!s) return '';
+  return s.replace(/\./g, ',');
+}
+
+function getCellNum(cell: any): number {
+  if (!cell) return 0;
+  if (typeof cell.v === 'number' && !isNaN(cell.v)) return Math.round(cell.v);
+  const raw = String(cell.f ?? cell.v ?? '0').replace(/[^\d-]/g, '');
+  return parseInt(raw || '0', 10) || 0;
+}
+
+function getCellStr(cell: any): string {
+  if (!cell) return '';
+  return String(cell.f ?? cell.v ?? '').trim();
+}
+
+// Fetch main voice calls dataset (Monthly) from sheet "traffic call"
 export async function fetchSheetData(): Promise<DataRow[]> {
-  const res = await fetch(CSV_URL_MAIN);
-  if (!res.ok) throw new Error("Gagal mengambil data bulanan dari Google Sheets");
-  
-  const csvText = await res.text();
-  
-  return new Promise((resolve, reject) => {
-    Papa.parse(csvText, {
-      header: true,
-      skipEmptyLines: true,
-      complete: (results) => {
-        const dataRows: DataRow[] = results.data.map((row: any, index: number) => {
-          return {
+  try {
+    const res = await fetch(`${GVIZ_URL_TRAFFIC_CALL}&_cb=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const text = await res.text();
+      const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?/s);
+      if (match && match[1]) {
+        const json = JSON.parse(match[1]);
+        const rows = json.table?.rows || [];
+        const parsedRows: DataRow[] = [];
+
+        rows.forEach((r: any, index: number) => {
+          const c = r.c || [];
+          const rawBulan = getCellStr(c[0]).replace(/\s*\n\s*/g, '').trim();
+          if (!rawBulan) return;
+
+          parsedRows.push({
             rowNumber: index + 2,
-            bulan: row['Bulan'] || '',
-            panggilanMasuk: parseInt(row['Panggilan Masuk']?.replace(/,/g, '') || '0', 10),
-            panggilanDijawab: parseInt(row['Panggilan Dijawab Petugas']?.replace(/,/g, '') || '0', 10),
-            persenDijawab: row['% Panggilan Dijawab Petugas'] || '',
-            rataWaktu: row['Rata - Rata Waktu Layanan'] || '',
-            dijawabKurang20: row['Panggilan Dijawab \n< 20 Detik'] || row['Panggilan Dijawab < 20 Detik'] || '',
-            informasi: parseInt(row['Informasi']?.replace(/,/g, '') || '0', 10),
-            permintaan: parseInt(row['Permintaan']?.replace(/,/g, '') || '0', 10),
-            pengaduan: parseInt(row['Pengaduan']?.replace(/,/g, '') || '0', 10),
-            total: parseInt(row['Total']?.replace(/,/g, '') || '0', 10),
-            tuntas: parseInt(row['Tuntas pada Layanan CC 165']?.replace(/,/g, '') || '0', 10),
-            persenTuntas: row['% Tuntas pada Layanan CC 165'] || '',
-            disposisi: parseInt((row['Tidak Tuntas pada Layanan CC 165'] || row['Disposisi Kantor Cabang'] || '0').replace(/,/g, ''), 10),
-            persenDisposisi: row['% Tidak Tuntas pada Layanan CC 165'] || row['% Disposisi'] || '',
-          };
+            bulan: rawBulan,
+            panggilanMasuk: getCellNum(c[1]),
+            panggilanDijawab: getCellNum(c[2]),
+            persenDijawab: normalizePercentDisplay(getCellStr(c[3])),
+            rataWaktu: getCellStr(c[4]),
+            dijawabKurang20: normalizePercentDisplay(getCellStr(c[5])),
+            informasi: getCellNum(c[6]),
+            permintaan: getCellNum(c[7]),
+            pengaduan: getCellNum(c[8]),
+            total: getCellNum(c[9]),
+            tuntas: getCellNum(c[10]),
+            persenTuntas: normalizePercentDisplay(getCellStr(c[11])),
+            disposisi: getCellNum(c[12]),
+            persenDisposisi: normalizePercentDisplay(getCellStr(c[13])),
+          });
         });
-        resolve(dataRows);
-      },
-      error: (error: any) => {
-        reject(error);
+
+        if (parsedRows.length > 0) {
+          return parsedRows;
+        }
       }
+    }
+  } catch (err) {
+    console.warn('GViz traffic call fetch failed, trying CSV fallback:', err);
+  }
+
+  try {
+    const res = await fetch(CSV_URL_MAIN, { cache: 'no-store' });
+    if (!res.ok) throw new Error("Gagal mengambil data bulanan dari Google Sheets");
+    
+    const csvText = await res.text();
+    
+    return await new Promise((resolve, reject) => {
+      Papa.parse(csvText, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          const dataRows: DataRow[] = results.data
+            .filter((row: any) => row['Bulan'] && String(row['Bulan']).trim() !== '')
+            .map((row: any, index: number) => {
+              return {
+                rowNumber: index + 2,
+                bulan: String(row['Bulan'] || '').replace(/\s*\n\s*/g, '').trim(),
+                panggilanMasuk: parseInt(row['Panggilan Masuk']?.replace(/,/g, '') || '0', 10),
+                panggilanDijawab: parseInt(row['Panggilan Dijawab Petugas']?.replace(/,/g, '') || '0', 10),
+                persenDijawab: normalizePercentDisplay(row['% Panggilan Dijawab Petugas'] || ''),
+                rataWaktu: row['Rata - Rata Waktu Layanan'] || '',
+                dijawabKurang20: normalizePercentDisplay(row['Panggilan Dijawab \n< 20 Detik'] || row['Panggilan Dijawab < 20 Detik'] || ''),
+                informasi: parseInt(row['Informasi']?.replace(/,/g, '') || '0', 10),
+                permintaan: parseInt(row['Permintaan']?.replace(/,/g, '') || '0', 10),
+                pengaduan: parseInt(row['Pengaduan']?.replace(/,/g, '') || '0', 10),
+                total: parseInt(row['Total']?.replace(/,/g, '') || '0', 10),
+                tuntas: parseInt(row['Tuntas pada Layanan CC 165']?.replace(/,/g, '') || '0', 10),
+                persenTuntas: normalizePercentDisplay(row['% Tuntas pada Layanan CC 165'] || ''),
+                disposisi: parseInt((row['Tidak Tuntas pada Layanan CC 165'] || row['Disposisi Kantor Cabang'] || '0').replace(/,/g, ''), 10),
+                persenDisposisi: normalizePercentDisplay(row['% Tidak Tuntas pada Layanan CC 165'] || row['% Disposisi'] || ''),
+              };
+            });
+          resolve(dataRows.length > 0 ? dataRows : DEFAULT_TRAFFIC_CALL_DATA);
+        },
+        error: (error: any) => {
+          reject(error);
+        }
+      });
     });
-  });
+  } catch (err) {
+    console.warn('CSV traffic call fetch failed, using default fallback:', err);
+    return DEFAULT_TRAFFIC_CALL_DATA;
+  }
 }
 
 // Fetch Category Breakdown Dataset (Informasi, Pengaduan, Permintaan)

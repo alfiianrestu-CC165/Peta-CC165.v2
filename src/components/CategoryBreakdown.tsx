@@ -20,16 +20,17 @@ interface CategoryBreakdownProps {
     reqPct: number;
     compPct: number;
   };
+  periodLabel?: string;
 }
 
-export function CategoryBreakdown({ categoryData, categoryTotals }: CategoryBreakdownProps) {
+export function CategoryBreakdown({ categoryData, categoryTotals, periodLabel = 'Januari sd Oktober 2026' }: CategoryBreakdownProps) {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'informasi' | 'permintaan' | 'pengaduan'>('all');
 
-  // Official Category Totals from Spreadsheet Traffic Call (G11, H11, I11, J11) & Topik Voice
-  const officialInfoTotal = categoryTotals?.info || categoryData.totals?.informasi || 1049892;
-  const officialReqTotal = categoryTotals?.req || categoryData.totals?.permintaan || 142859;
-  const officialCompTotal = categoryTotals?.comp || categoryData.totals?.pengaduan || 11177;
-  const officialGrandTotal = categoryTotals?.total || categoryData.totals?.total || (officialInfoTotal + officialReqTotal + officialCompTotal) || 1203928;
+  // Official Category Totals from Spreadsheet Traffic Call
+  const officialInfoTotal = categoryTotals?.info || categoryData.totals?.informasi || 1173356;
+  const officialReqTotal = categoryTotals?.req || categoryData.totals?.permintaan || 158305;
+  const officialCompTotal = categoryTotals?.comp || categoryData.totals?.pengaduan || 12908;
+  const officialGrandTotal = categoryTotals?.total || categoryData.totals?.total || (officialInfoTotal + officialReqTotal + officialCompTotal) || 1344569;
 
   const categories = [
     {
@@ -103,7 +104,7 @@ export function CategoryBreakdown({ categoryData, categoryTotals }: CategoryBrea
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Trend pemanfaatan kategori Informasi, Permintaan, dan Pengaduan bulan Januari sd September 2026
+            Trend pemanfaatan kategori Informasi, Permintaan, dan Pengaduan bulan {periodLabel}
           </p>
         </div>
 
