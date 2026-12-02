@@ -3,6 +3,7 @@ export interface DataRow {
   bulan: string;
   panggilanMasuk: number;
   panggilanDijawab: number;
+  panggilanTidakTerjawab: number;
   persenDijawab: string;
   rataWaktu: string;
   dijawabKurang20: string;
@@ -14,6 +15,7 @@ export interface DataRow {
   persenTuntas: string;
   disposisi: number;
   persenDisposisi: string;
+  kategoriLainnya: number;
 }
 
 export interface CategoryTopicItem {

@@ -13,10 +13,6 @@ import {
   Activity, 
   CheckCircle2, 
   ShieldCheck, 
-  RefreshCw, 
-  AlertCircle,
-  ChevronDown,
-  ChevronUp,
   Clock,
   FileSpreadsheet,
   Globe2,
@@ -28,7 +24,9 @@ import {
   Sparkles,
   TrendingUp,
   Award,
-  ExternalLink
+  ExternalLink,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -66,10 +64,13 @@ export interface VoiceDashboardProps {
     info: number;
     req: number;
     comp: number;
+    other?: number;
+    mainTotal?: number;
     total: number;
     infoPct: number;
     reqPct: number;
     compPct: number;
+    otherPct?: number;
   };
   categoryData: CategoryBreakdownData;
   totalMasuk: number;
@@ -98,7 +99,7 @@ export function VoiceDashboard({
   segmentData,
   surveyData,
 }: VoiceDashboardProps) {
-  const [showLogs, setShowLogs] = useState(false);
+  const [showFullTable, setShowFullTable] = useState(true);
   const [voiceSubTab, setVoiceSubTab] = useState<'ringkasan' | 'segmen' | 'kedeputian'>('ringkasan');
 
   // Dapatkan data Rata-rata Waktu Layanan dari baris Total/Rata-Rata (Cell E9 Google Sheets)
@@ -200,6 +201,7 @@ export function VoiceDashboard({
   const infoPctFormatted = formatPct(categoryStackedData.infoPct);
   const reqPctFormatted = formatPct(categoryStackedData.reqPct);
   const compPctFormatted = formatPct(categoryStackedData.compPct);
+  const otherPctFormatted = formatPct(categoryStackedData.otherPct ?? 0);
 
   // Dynamic Insight & Result Metrics for Ringkasan & Kategori
   const insightMetrics = useMemo(() => {
@@ -224,34 +226,45 @@ export function VoiceDashboard({
     const slaKurang20 = summaryRow?.dijawabKurang20 || '89,44%';
     const topInfo = categoryData.informasi?.[0] || {
       topik: 'Perbaikan data identitas peserta (NIK, nama, tanggal lahir, jenis kelamin dan alamat)',
-      jumlah: 193213,
-      persen: '18,40%',
+      jumlah: 218266,
+      persen: '18,61%',
     };
     const secondInfo = categoryData.informasi?.[1] || {
       topik: 'Prosedur Perubahan Segmen Kepesertaan',
-      jumlah: 152149,
-      persen: '14,49%',
+      jumlah: 167878,
+      persen: '14,32%',
     };
     const topReq = categoryData.permintaan?.[0] || {
       topik: 'Perubahan Identitas (No Hp)',
-      jumlah: 39800,
-      persen: '27,86%',
+      jumlah: 44599,
+      persen: '28,17%',
     };
     const secondReq = categoryData.permintaan?.[1] || {
       topik: 'Perubahan Segmen',
-      jumlah: 27600,
-      persen: '19,32%',
+      jumlah: 30388,
+      persen: '19,20%',
     };
     const topComp = categoryData.pengaduan?.[0] || {
       topik: 'Aplikasi Mobile JKN sulit diakses (registrasi)',
-      jumlah: 3206,
-      persen: '28,68%',
+      jumlah: 4003,
+      persen: '31,04%',
     };
     const secondComp = categoryData.pengaduan?.[1] || {
       topik: 'Gangguan antrean melalui aplikasi mobile JKN',
-      jumlah: 1772,
-      persen: '15,85%',
+      jumlah: 1969,
+      persen: '15,27%',
     };
+
+    const mobileJknCompSum = (categoryData.pengaduan || [])
+      .filter((item) => item.topik.toLowerCase().includes('mobile jkn'))
+      .reduce((sum, item) => sum + (item.persenVal || 0), 0);
+    const mobileJknCompPct =
+      mobileJknCompSum > 0
+        ? mobileJknCompSum.toLocaleString('id-ID', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }) + '%'
+        : '46,31%';
 
     const avgSurveyPct = surveyData?.summary
       ? ((surveyData.summary.persenKecepatanVal + surveyData.summary.persenKeramahanVal + surveyData.summary.persenKebutuhanVal) / 3).toLocaleString('id-ID', {
@@ -272,6 +285,7 @@ export function VoiceDashboard({
       secondReq,
       topComp,
       secondComp,
+      mobileJknCompPct,
       avgSurveyPct,
     };
   }, [chartData, totalMasuk, summaryRow, categoryData, surveyData]);
@@ -466,11 +480,11 @@ export function VoiceDashboard({
                   <span>Komposisi Kategori Layanan</span>
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Distribusi pemanfaatan dari 3 kategori utama ({periodInfo.short})
+                  Distribusi pemanfaatan dari 4 kategori layanan ({periodInfo.short})
                 </p>
               </div>
               <span className="text-[10px] font-bold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100/80 shrink-0">
-                Total: {new Intl.NumberFormat('id-ID').format(categoryStackedData.total || 1344569)}
+                Total: {new Intl.NumberFormat('id-ID').format(categoryStackedData.total || 1494398)}
               </span>
             </div>
 
@@ -507,6 +521,15 @@ export function VoiceDashboard({
                   title={`Pengaduan: ${compPctFormatted}% (${new Intl.NumberFormat('id-ID').format(categoryStackedData.comp)})`}
                 >
                   <span className="truncate px-0.5">{compPctFormatted}%</span>
+                </div>
+
+                {/* Kategori Lainnya Segment */}
+                <div 
+                  style={{ width: `${Math.max(categoryStackedData.otherPct ?? 0, 4)}%` }}
+                  className="bg-slate-600 rounded-lg flex items-center justify-center text-white text-[11px] font-bold shadow-2xs transition-all hover:brightness-110 cursor-pointer relative group"
+                  title={`Kategori Lainnya (Salah sambung, OOT dll): ${otherPctFormatted}% (${new Intl.NumberFormat('id-ID').format(categoryStackedData.other ?? 0)})`}
+                >
+                  <span className="truncate px-1">{otherPctFormatted}%</span>
                 </div>
               </div>
             </div>
@@ -584,10 +607,39 @@ export function VoiceDashboard({
                   />
                 </div>
               </div>
+
+              {/* Kategori Lainnya : Salah sambung, OOT (out off topic) dll */}
+              <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 transition-colors">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-600 ring-2 ring-slate-200 shrink-0"></span>
+                    <span
+                      className="text-xs font-bold text-slate-800 truncate"
+                      title="Kategori Lainnya : Salah sambung, OOT (out off topic) dll"
+                    >
+                      Kategori Lainnya : Salah sambung, OOT (out off topic) dll
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs font-bold text-slate-900">
+                      {new Intl.NumberFormat('id-ID').format(categoryStackedData.other ?? 0)}
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-700 bg-slate-200/80 px-1.5 py-0.5 rounded">
+                      {otherPctFormatted}%
+                    </span>
+                  </div>
+                </div>
+                <div className="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-slate-600 h-full rounded-full" 
+                    style={{ width: `${categoryStackedData.otherPct ?? 0}%` }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+          <div className="pt-3 mt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
             <span>Dominasi utama: <strong className="text-blue-700 font-semibold">Kategori Informasi</strong></span>
             <span className="text-slate-400">{infoPctFormatted}% dari total</span>
           </div>
@@ -670,7 +722,10 @@ export function VoiceDashboard({
 
       {/* Full-Width Table View */}
       <div className="w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className={cn(
+          "px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50",
+          showFullTable && "border-b border-slate-100"
+        )}>
           <div className="flex items-center gap-2">
             <FileSpreadsheet size={17} className="text-blue-600" />
             <h3 className="font-bold text-slate-800 text-xs sm:text-sm">
@@ -681,16 +736,22 @@ export function VoiceDashboard({
             </span>
           </div>
 
-          {/* Quick toggle for system logs */}
-          <button
-            onClick={() => setShowLogs(!showLogs)}
-            className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer font-medium"
-          >
-            <span>{showLogs ? 'Tutup Log Sistem' : 'Lihat Log Sistem'}</span>
-            {showLogs ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Hide / Show Table Toggle */}
+            <button
+              type="button"
+              onClick={() => setShowFullTable(!showFullTable)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs text-slate-700 font-semibold shadow-2xs transition-colors cursor-pointer"
+              aria-expanded={showFullTable}
+              title={showFullTable ? 'Sembunyikan Data Lengkap Panggilan CC 165' : 'Tampilkan Data Lengkap Panggilan CC 165'}
+            >
+              {showFullTable ? <EyeOff size={14} className="text-slate-500" /> : <Eye size={14} className="text-blue-600" />}
+              <span>{showFullTable ? 'Sembunyikan' : 'Tampilkan'}</span>
+            </button>
+          </div>
         </div>
 
+        {showFullTable && (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse border border-slate-200">
             <thead>
@@ -703,6 +764,9 @@ export function VoiceDashboard({
                 </th>
                 <th rowSpan={2} className="px-1.5 py-2 text-center align-middle border-r border-slate-200 bg-blue-50/80 text-blue-900">
                   Dijawab<br />Petugas
+                </th>
+                <th rowSpan={2} className="px-1.5 py-2 text-center align-middle border-r border-slate-200 bg-rose-50/80 text-rose-900">
+                  Panggilan Tidak<br />Terjawab
                 </th>
                 <th rowSpan={2} className="px-1.5 py-2 text-center align-middle border-r border-slate-200 bg-blue-50/80 text-blue-900">
                   % Jawab
@@ -728,8 +792,11 @@ export function VoiceDashboard({
                 <th rowSpan={2} className="px-1 py-2 text-center align-middle border-r border-slate-200 bg-purple-50/80 text-purple-900">
                   Tidak Tuntas pada<br />Layanan CC 165
                 </th>
-                <th rowSpan={2} className="px-1 py-2 text-center align-middle bg-purple-50/80 text-purple-900">
+                <th rowSpan={2} className="px-1 py-2 text-center align-middle border-r border-slate-200 bg-purple-50/80 text-purple-900">
                   % Tidak Tuntas pada<br />Layanan CC 165
+                </th>
+                <th rowSpan={2} className="px-1.5 py-2 text-center align-middle bg-slate-100 text-slate-700">
+                  Kategori Lainnya :<br />Salah sambung, OOT<br />(out off topic) dll
                 </th>
               </tr>
               <tr className="border-b border-slate-200 text-[9px] font-bold uppercase tracking-tight leading-tight">
@@ -747,11 +814,11 @@ export function VoiceDashboard({
             <tbody className="divide-y divide-slate-100 text-[10px]">
               {loading && data.length === 0 ? (
                 <tr>
-                  <td colSpan={14} className="px-4 py-6 text-center text-slate-500 font-medium">Memuat data dari Google Sheets...</td>
+                  <td colSpan={16} className="px-4 py-6 text-center text-slate-500 font-medium">Memuat data dari Google Sheets...</td>
                 </tr>
               ) : filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={14} className="px-4 py-6 text-center text-slate-500 font-medium">Tidak ada data ditemukan</td>
+                  <td colSpan={16} className="px-4 py-6 text-center text-slate-500 font-medium">Tidak ada data ditemukan</td>
                 </tr>
               ) : (
                 filteredData.map((row) => {
@@ -769,6 +836,7 @@ export function VoiceDashboard({
                       <td className="px-1 py-1.5 text-center font-medium whitespace-nowrap text-slate-900">{row.bulan}</td>
                       <td className="px-1 py-1.5 text-center font-medium">{new Intl.NumberFormat('id-ID').format(row.panggilanMasuk)}</td>
                       <td className="px-1 py-1.5 text-center text-slate-700">{new Intl.NumberFormat('id-ID').format(row.panggilanDijawab)}</td>
+                      <td className="px-1 py-1.5 text-center text-rose-600 font-medium">{new Intl.NumberFormat('id-ID').format(row.panggilanTidakTerjawab || 0)}</td>
                       <td className="px-1 py-1.5 text-center font-semibold text-blue-600">{row.persenDijawab}</td>
                       <td className="px-1 py-1.5 text-center text-slate-600 whitespace-nowrap">{row.rataWaktu}</td>
                       <td className="px-1 py-1.5 text-center text-emerald-600 font-medium">{row.dijawabKurang20}</td>
@@ -780,6 +848,7 @@ export function VoiceDashboard({
                       <td className="px-1 py-1.5 text-center font-bold text-emerald-600">{row.persenTuntas}</td>
                       <td className="px-1 py-1.5 text-center">{new Intl.NumberFormat('id-ID').format(row.disposisi)}</td>
                       <td className="px-1 py-1.5 text-center font-medium text-slate-600">{row.persenDisposisi}</td>
+                      <td className="px-1 py-1.5 text-center font-medium text-slate-700">{new Intl.NumberFormat('id-ID').format(row.kategoriLainnya || 0)}</td>
                     </tr>
                   );
                 })
@@ -787,6 +856,7 @@ export function VoiceDashboard({
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       {/* Survei Kepuasan Layanan CC 165 (Kecepatan, Keramahan, Memenuhi Kebutuhan) */}
@@ -841,7 +911,7 @@ export function VoiceDashboard({
               <li className="flex items-start gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
                 <span>
-                  <strong>Permintaan &amp; Pengaduan:</strong> Permintaan tertinggi adalah <em>{insightMetrics.topReq.topik}</em> (<strong>{insightMetrics.topReq.persen}</strong>), sedangkan pengaduan didominasi kendala <em>Mobile JKN</em> (<strong>44,53%</strong>).
+                  <strong>Permintaan &amp; Pengaduan:</strong> Permintaan tertinggi adalah <em>{insightMetrics.topReq.topik}</em> (<strong>{insightMetrics.topReq.persen}</strong>), sedangkan pengaduan didominasi kendala <em>Mobile JKN</em> (<strong>{insightMetrics.mobileJknCompPct}</strong>).
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -895,48 +965,6 @@ export function VoiceDashboard({
       </>
       )}
 
-      {/* Collapsible System Logs (When toggled) */}
-      {showLogs && (
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <Activity size={14} className="text-blue-600" /> System Activity Log
-            </h4>
-            <span className="text-[10px] text-blue-600 hover:underline cursor-pointer" onClick={() => setLogs([])}>
-              Bersihkan Log
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto">
-            {logs.length === 0 ? (
-              <p className="text-[11px] text-slate-400 col-span-full text-center py-2">Belum ada aktivitas</p>
-            ) : (
-              logs.map(log => (
-                <div key={log.id} className={cn("p-2.5 rounded-lg border flex items-start gap-2 text-[11px]",
-                  log.type === 'success' ? 'bg-blue-50/60 border-blue-200 text-blue-900' :
-                  log.type === 'error' ? 'bg-red-50/60 border-red-200 text-red-900' :
-                  'bg-slate-50 border-slate-200 text-slate-800'
-                )}>
-                  <div className="mt-0.5 shrink-0">
-                    {log.type === 'success' ? <RefreshCw size={12} className="text-blue-600" /> :
-                     log.type === 'error' ? <AlertCircle size={12} className="text-red-600" /> :
-                     <Database size={12} className="text-slate-500" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between">
-                      <p className="font-bold truncate">{log.title}</p>
-                      <span className="text-[9px] text-slate-400 shrink-0">
-                        {log.time.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-slate-600 line-clamp-1 mt-0.5">{log.message}</p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+      </div>
   );
 }

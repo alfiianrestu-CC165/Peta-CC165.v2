@@ -20,6 +20,7 @@ import {
 
 export const SHEET_ID = '1MjFAlH-fl2Y5acLWgNqQcX6E7nYfEol2gi6bHHfvH0U';
 export const GVIZ_URL_TRAFFIC_CALL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('traffic call')}`;
+export const GVIZ_URL_TOPIK_VOICE = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('topik voice')}&headers=0`;
 const CSV_URL_MAIN = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
 const CSV_URL_CATEGORY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=801320162`;
 export const CSV_URL_REGIONAL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1804505187`;
@@ -30,17 +31,17 @@ export const GVIZ_URL_SOCIAL_TOPICS = `https://docs.google.com/spreadsheets/d/${
 
 // Fallback data matching sheet "traffic call"
 export const DEFAULT_TRAFFIC_CALL_DATA: DataRow[] = [
-  { rowNumber: 2, bulan: 'Januari 2026', panggilanMasuk: 207737, panggilanDijawab: 200725, persenDijawab: '96,62%', rataWaktu: '0:03:58', dijawabKurang20: '77,88%', informasi: 156194, permintaan: 20143, pengaduan: 1137, total: 177474, tuntas: 176756, persenTuntas: '99,60%', disposisi: 718, persenDisposisi: '0,40%' },
-  { rowNumber: 3, bulan: 'Februari 2026', panggilanMasuk: 220195, panggilanDijawab: 200306, persenDijawab: '90,97%', rataWaktu: '0:04:12', dijawabKurang20: '61,70%', informasi: 152617, permintaan: 22815, pengaduan: 1974, total: 177406, tuntas: 176527, persenTuntas: '99,50%', disposisi: 879, persenDisposisi: '0,50%' },
-  { rowNumber: 4, bulan: 'Maret 2026', panggilanMasuk: 134379, panggilanDijawab: 133900, persenDijawab: '99,64%', rataWaktu: '0:04:04', dijawabKurang20: '97,94%', informasi: 107434, permintaan: 14110, pengaduan: 782, total: 122326, tuntas: 121813, persenTuntas: '99,58%', disposisi: 513, persenDisposisi: '0,42%' },
-  { rowNumber: 5, bulan: 'April 2026', panggilanMasuk: 148071, panggilanDijawab: 146631, persenDijawab: '99,03%', rataWaktu: '0:04:00', dijawabKurang20: '95,02%', informasi: 115697, permintaan: 16281, pengaduan: 992, total: 132970, tuntas: 132525, persenTuntas: '99,67%', disposisi: 445, persenDisposisi: '0,33%' },
-  { rowNumber: 6, bulan: 'Mei 2026', panggilanMasuk: 139817, panggilanDijawab: 137982, persenDijawab: '98,69%', rataWaktu: '0:04:03', dijawabKurang20: '92,18%', informasi: 108310, permintaan: 16002, pengaduan: 991, total: 125303, tuntas: 124768, persenTuntas: '99,57%', disposisi: 535, persenDisposisi: '0,43%' },
-  { rowNumber: 7, bulan: 'Juni 2026', panggilanMasuk: 137865, panggilanDijawab: 136880, persenDijawab: '99,29%', rataWaktu: '0:03:55', dijawabKurang20: '97,04%', informasi: 109814, permintaan: 13727, pengaduan: 1148, total: 124689, tuntas: 124223, persenTuntas: '99,63%', disposisi: 466, persenDisposisi: '0,37%' },
-  { rowNumber: 8, bulan: 'Juli 2026', panggilanMasuk: 128904, panggilanDijawab: 127992, persenDijawab: '99,29%', rataWaktu: '0:03:58', dijawabKurang20: '97,02%', informasi: 102029, permintaan: 13823, pengaduan: 899, total: 116751, tuntas: 116394, persenTuntas: '99,69%', disposisi: 357, persenDisposisi: '0,31%' },
-  { rowNumber: 9, bulan: 'Agustus 2026', panggilanMasuk: 123202, panggilanDijawab: 121848, persenDijawab: '98,90%', rataWaktu: '0:04:03', dijawabKurang20: '93,92%', informasi: 96106, permintaan: 13415, pengaduan: 1363, total: 110884, tuntas: 110512, persenTuntas: '99,66%', disposisi: 372, persenDisposisi: '0,34%' },
-  { rowNumber: 10, bulan: 'September 2026', panggilanMasuk: 130096, panggilanDijawab: 128812, persenDijawab: '99,01%', rataWaktu: '0:04:04', dijawabKurang20: '95,63%', informasi: 101691, permintaan: 12543, pengaduan: 1891, total: 116125, tuntas: 115796, persenTuntas: '99,72%', disposisi: 329, persenDisposisi: '0,28%' },
-  { rowNumber: 11, bulan: 'Oktober 2026', panggilanMasuk: 163481, panggilanDijawab: 159322, persenDijawab: '97,46%', rataWaktu: '0:04:02', dijawabKurang20: '86,03%', informasi: 123464, permintaan: 15446, pengaduan: 1731, total: 140641, tuntas: 140141, persenTuntas: '99,64%', disposisi: 500, persenDisposisi: '0,36%' },
-  { rowNumber: 12, bulan: 'Total/Rata-Rata', panggilanMasuk: 1533747, panggilanDijawab: 1494398, persenDijawab: '97,43%', rataWaktu: '0:04:02', dijawabKurang20: '89,44%', informasi: 1173356, permintaan: 158305, pengaduan: 12908, total: 1344569, tuntas: 1339455, persenTuntas: '99,62%', disposisi: 5114, persenDisposisi: '0,38%' },
+  { rowNumber: 2, bulan: 'Januari 2026', panggilanMasuk: 207737, panggilanDijawab: 200725, panggilanTidakTerjawab: 7012, persenDijawab: '96,62%', rataWaktu: '0:03:58', dijawabKurang20: '77,88%', informasi: 156194, permintaan: 20143, pengaduan: 1137, total: 177474, tuntas: 176756, persenTuntas: '99,60%', disposisi: 718, persenDisposisi: '0,40%', kategoriLainnya: 23251 },
+  { rowNumber: 3, bulan: 'Februari 2026', panggilanMasuk: 220195, panggilanDijawab: 200306, panggilanTidakTerjawab: 19889, persenDijawab: '90,97%', rataWaktu: '0:04:12', dijawabKurang20: '61,70%', informasi: 152617, permintaan: 22815, pengaduan: 1974, total: 177406, tuntas: 176527, persenTuntas: '99,50%', disposisi: 879, persenDisposisi: '0,50%', kategoriLainnya: 22900 },
+  { rowNumber: 4, bulan: 'Maret 2026', panggilanMasuk: 134379, panggilanDijawab: 133900, panggilanTidakTerjawab: 479, persenDijawab: '99,64%', rataWaktu: '0:04:04', dijawabKurang20: '97,94%', informasi: 107434, permintaan: 14110, pengaduan: 782, total: 122326, tuntas: 121813, persenTuntas: '99,58%', disposisi: 513, persenDisposisi: '0,42%', kategoriLainnya: 11574 },
+  { rowNumber: 5, bulan: 'April 2026', panggilanMasuk: 148071, panggilanDijawab: 146631, panggilanTidakTerjawab: 1440, persenDijawab: '99,03%', rataWaktu: '0:04:00', dijawabKurang20: '95,02%', informasi: 115697, permintaan: 16281, pengaduan: 992, total: 132970, tuntas: 132525, persenTuntas: '99,67%', disposisi: 445, persenDisposisi: '0,33%', kategoriLainnya: 13661 },
+  { rowNumber: 6, bulan: 'Mei 2026', panggilanMasuk: 139817, panggilanDijawab: 137982, panggilanTidakTerjawab: 1835, persenDijawab: '98,69%', rataWaktu: '0:04:03', dijawabKurang20: '92,18%', informasi: 108310, permintaan: 16002, pengaduan: 991, total: 125303, tuntas: 124768, persenTuntas: '99,57%', disposisi: 535, persenDisposisi: '0,43%', kategoriLainnya: 12679 },
+  { rowNumber: 7, bulan: 'Juni 2026', panggilanMasuk: 137865, panggilanDijawab: 136880, panggilanTidakTerjawab: 985, persenDijawab: '99,29%', rataWaktu: '0:03:55', dijawabKurang20: '97,04%', informasi: 109814, permintaan: 13727, pengaduan: 1148, total: 124689, tuntas: 124223, persenTuntas: '99,63%', disposisi: 466, persenDisposisi: '0,37%', kategoriLainnya: 12191 },
+  { rowNumber: 8, bulan: 'Juli 2026', panggilanMasuk: 128904, panggilanDijawab: 127992, panggilanTidakTerjawab: 912, persenDijawab: '99,29%', rataWaktu: '0:03:58', dijawabKurang20: '97,02%', informasi: 102029, permintaan: 13823, pengaduan: 899, total: 116751, tuntas: 116394, persenTuntas: '99,69%', disposisi: 357, persenDisposisi: '0,31%', kategoriLainnya: 11241 },
+  { rowNumber: 9, bulan: 'Agustus 2026', panggilanMasuk: 123202, panggilanDijawab: 121848, panggilanTidakTerjawab: 1354, persenDijawab: '98,90%', rataWaktu: '0:04:03', dijawabKurang20: '93,92%', informasi: 96106, permintaan: 13415, pengaduan: 1363, total: 110884, tuntas: 110512, persenTuntas: '99,66%', disposisi: 372, persenDisposisi: '0,34%', kategoriLainnya: 10964 },
+  { rowNumber: 10, bulan: 'September 2026', panggilanMasuk: 130096, panggilanDijawab: 128812, panggilanTidakTerjawab: 1284, persenDijawab: '99,01%', rataWaktu: '0:04:04', dijawabKurang20: '95,63%', informasi: 101691, permintaan: 12543, pengaduan: 1891, total: 116125, tuntas: 115796, persenTuntas: '99,72%', disposisi: 329, persenDisposisi: '0,28%', kategoriLainnya: 12687 },
+  { rowNumber: 11, bulan: 'Oktober 2026', panggilanMasuk: 163481, panggilanDijawab: 159322, panggilanTidakTerjawab: 4159, persenDijawab: '97,46%', rataWaktu: '0:04:02', dijawabKurang20: '86,03%', informasi: 123464, permintaan: 15446, pengaduan: 1731, total: 140641, tuntas: 140141, persenTuntas: '99,64%', disposisi: 500, persenDisposisi: '0,36%', kategoriLainnya: 18681 },
+  { rowNumber: 12, bulan: 'Total/Rata-Rata', panggilanMasuk: 1533747, panggilanDijawab: 1494398, panggilanTidakTerjawab: 39349, persenDijawab: '97,43%', rataWaktu: '0:04:02', dijawabKurang20: '89,44%', informasi: 1173356, permintaan: 158305, pengaduan: 12908, total: 1344569, tuntas: 1339455, persenTuntas: '99,62%', disposisi: 5114, persenDisposisi: '0,38%', kategoriLainnya: 149829 },
 ];
 
 // Metadata definitions for 7 segments
@@ -82,34 +83,34 @@ export const SEGMENT_METADATA: Record<string, { fullName: string; description: s
   }
 };
 
-// Fallback data for category breakdown if network error occurs
+// Fallback data matching sheet "topik voice"
 const DEFAULT_CATEGORY_DATA: CategoryBreakdownData = {
   informasi: [
-    { topik: 'Perbaikan data identitas peserta (NIK, nama, tanggal lahir, jenis kelamin dan alamat)', jumlah: 193213, persen: '18,40%', persenVal: 18.40 },
-    { topik: 'Prosedur Perubahan Segmen Kepesertaan', jumlah: 152149, persen: '14,49%', persenVal: 14.49 },
-    { topik: 'Cek Tagihan/Pembayaran', jumlah: 86764, persen: '8,26%', persenVal: 8.26 },
-    { topik: 'Kanal Layanan', jumlah: 78984, persen: '7,52%', persenVal: 7.52 },
-    { topik: 'Tata Cara Pembayaran Iuran', jumlah: 76925, persen: '7,33%', persenVal: 7.33 }
+    { topik: 'Perbaikan data identitas peserta (NIK, nama, tanggal lahir, jenis kelamin dan alamat)', jumlah: 218266, persen: '18,61%', persenVal: 18.61 },
+    { topik: 'Prosedur Perubahan Segmen Kepesertaan', jumlah: 167878, persen: '14,32%', persenVal: 14.32 },
+    { topik: 'Cek Tagihan/Pembayaran', jumlah: 98074, persen: '8,36%', persenVal: 8.36 },
+    { topik: 'Kanal Layanan', jumlah: 88842, persen: '7,58%', persenVal: 7.58 },
+    { topik: 'Tata Cara Pembayaran Iuran', jumlah: 85546, persen: '7,29%', persenVal: 7.29 }
   ],
   pengaduan: [
-    { topik: 'Aplikasi Mobile JKN sulit diakses (registrasi)', jumlah: 3206, persen: '28,68%', persenVal: 28.68 },
-    { topik: 'Gangguan antrean melalui aplikasi mobile JKN', jumlah: 1772, persen: '15,85%', persenVal: 15.85 },
-    { topik: 'Data pembayaran iuran belum masuk FTP', jumlah: 880, persen: '7,87%', persenVal: 7.87 },
-    { topik: 'Non-aktif karena Iuran dengan status pembayaran lunas', jumlah: 804, persen: '7,19%', persenVal: 7.19 },
-    { topik: 'Kendala Aplikasi E Dabu', jumlah: 585, persen: '5,23%', persenVal: 5.23 }
+    { topik: 'Aplikasi Mobile JKN sulit diakses (registrasi)', jumlah: 4003, persen: '31,04%', persenVal: 31.04 },
+    { topik: 'Gangguan antrean melalui aplikasi mobile JKN', jumlah: 1969, persen: '15,27%', persenVal: 15.27 },
+    { topik: 'Data pembayaran iuran belum masuk FTP', jumlah: 906, persen: '7,03%', persenVal: 7.03 },
+    { topik: 'Non-aktif karena Iuran dengan status pembayaran lunas', jumlah: 880, persen: '6,82%', persenVal: 6.82 },
+    { topik: 'Kendala Aplikasi E Dabu', jumlah: 620, persen: '4,81%', persenVal: 4.81 }
   ],
   permintaan: [
-    { topik: 'Perubahan Identitas (No Hp)', jumlah: 39800, persen: '27,86%', persenVal: 27.86 },
-    { topik: 'Perubahan Segmen', jumlah: 27600, persen: '19,32%', persenVal: 19.32 },
-    { topik: 'Penambahan Anggota Keluarga', jumlah: 17622, persen: '12,34%', persenVal: 12.34 },
-    { topik: 'Perubahan Identitas (Email)', jumlah: 11451, persen: '8,02%', persenVal: 8.02 },
-    { topik: 'Perubahan Nama Bayi', jumlah: 10255, persen: '7,18%', persenVal: 7.18 }
+    { topik: 'Perubahan Identitas (No Hp)', jumlah: 44599, persen: '28,17%', persenVal: 28.17 },
+    { topik: 'Perubahan Segmen', jumlah: 30388, persen: '19,20%', persenVal: 19.20 },
+    { topik: 'Penambahan Anggota Keluarga', jumlah: 19190, persen: '12,12%', persenVal: 12.12 },
+    { topik: 'Perubahan Identitas (Email)', jumlah: 12561, persen: '7,93%', persenVal: 7.93 },
+    { topik: 'Perubahan Nama Bayi', jumlah: 11148, persen: '7,04%', persenVal: 7.04 }
   ],
   totals: {
-    informasi: 1173356,
+    informasi: 1172672,
     permintaan: 158305,
-    pengaduan: 12908,
-    total: 1344569
+    pengaduan: 12896,
+    total: 1343873
   }
 };
 
@@ -140,30 +141,59 @@ export async function fetchSheetData(): Promise<DataRow[]> {
       const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?/s);
       if (match && match[1]) {
         const json = JSON.parse(match[1]);
+        const cols: Array<{ label?: string }> = json.table?.cols || [];
         const rows = json.table?.rows || [];
+
+        const findColIdx = (predicates: ((lbl: string) => boolean)[], fallbackIdx: number): number => {
+          for (const pred of predicates) {
+            const idx = cols.findIndex((col) => pred(String(col?.label || '').replace(/\s+/g, ' ').trim().toLowerCase()));
+            if (idx !== -1) return idx;
+          }
+          return fallbackIdx;
+        };
+
+        const idxBulan = findColIdx([(l) => l === 'bulan'], 0);
+        const idxMasuk = findColIdx([(l) => l === 'panggilan masuk'], 1);
+        const idxDijawab = findColIdx([(l) => l === 'panggilan dijawab petugas'], 2);
+        const idxTidakTerjawab = findColIdx([(l) => l.includes('tidak terjawab')], 3); // D
+        const idxPersenDijawab = findColIdx([(l) => l === '% panggilan dijawab petugas'], 4); // E
+        const idxRataWaktu = findColIdx([(l) => l.includes('waktu layanan')], 5); // F
+        const idxKurang20 = findColIdx([(l) => l.includes('20 detik')], 6); // G
+        const idxInfo = findColIdx([(l) => l === 'informasi'], 7); // H
+        const idxPermintaan = findColIdx([(l) => l === 'permintaan'], 8); // I
+        const idxPengaduan = findColIdx([(l) => l === 'pengaduan'], 9); // J
+        const idxTotal = findColIdx([(l) => l === 'total'], 10); // K
+        const idxTuntas = findColIdx([(l) => l === 'tuntas pada layanan cc 165'], 11); // L
+        const idxPersenTuntas = findColIdx([(l) => l === '% tuntas pada layanan cc 165'], 12); // M
+        const idxDisposisi = findColIdx([(l) => l === 'tidak tuntas pada layanan cc 165', (l) => l === 'disposisi kantor cabang'], 13); // N
+        const idxPersenDisposisi = findColIdx([(l) => l === '% tidak tuntas pada layanan cc 165', (l) => l === '% disposisi'], 14); // O
+        const idxLainnya = findColIdx([(l) => l.includes('kategori lainnya'), (l) => l.includes('salah sambung')], 15); // P
+
         const parsedRows: DataRow[] = [];
 
         rows.forEach((r: any, index: number) => {
           const c = r.c || [];
-          const rawBulan = getCellStr(c[0]).replace(/\s*\n\s*/g, '').trim();
+          const rawBulan = getCellStr(c[idxBulan]).replace(/\s*\n\s*/g, '').trim();
           if (!rawBulan) return;
 
           parsedRows.push({
             rowNumber: index + 2,
             bulan: rawBulan,
-            panggilanMasuk: getCellNum(c[1]),
-            panggilanDijawab: getCellNum(c[2]),
-            persenDijawab: normalizePercentDisplay(getCellStr(c[3])),
-            rataWaktu: getCellStr(c[4]),
-            dijawabKurang20: normalizePercentDisplay(getCellStr(c[5])),
-            informasi: getCellNum(c[6]),
-            permintaan: getCellNum(c[7]),
-            pengaduan: getCellNum(c[8]),
-            total: getCellNum(c[9]),
-            tuntas: getCellNum(c[10]),
-            persenTuntas: normalizePercentDisplay(getCellStr(c[11])),
-            disposisi: getCellNum(c[12]),
-            persenDisposisi: normalizePercentDisplay(getCellStr(c[13])),
+            panggilanMasuk: getCellNum(c[idxMasuk]),
+            panggilanDijawab: getCellNum(c[idxDijawab]),
+            panggilanTidakTerjawab: getCellNum(c[idxTidakTerjawab]),
+            persenDijawab: normalizePercentDisplay(getCellStr(c[idxPersenDijawab])),
+            rataWaktu: getCellStr(c[idxRataWaktu]),
+            dijawabKurang20: normalizePercentDisplay(getCellStr(c[idxKurang20])),
+            informasi: getCellNum(c[idxInfo]),
+            permintaan: getCellNum(c[idxPermintaan]),
+            pengaduan: getCellNum(c[idxPengaduan]),
+            total: getCellNum(c[idxTotal]),
+            tuntas: getCellNum(c[idxTuntas]),
+            persenTuntas: normalizePercentDisplay(getCellStr(c[idxPersenTuntas])),
+            disposisi: getCellNum(c[idxDisposisi]),
+            persenDisposisi: normalizePercentDisplay(getCellStr(c[idxPersenDisposisi])),
+            kategoriLainnya: getCellNum(c[idxLainnya]),
           });
         });
 
@@ -190,11 +220,13 @@ export async function fetchSheetData(): Promise<DataRow[]> {
           const dataRows: DataRow[] = results.data
             .filter((row: any) => row['Bulan'] && String(row['Bulan']).trim() !== '')
             .map((row: any, index: number) => {
+              const otherKey = Object.keys(row).find((k) => k.toLowerCase().includes('kategori lainnya') || k.toLowerCase().includes('salah sambung'));
               return {
                 rowNumber: index + 2,
                 bulan: String(row['Bulan'] || '').replace(/\s*\n\s*/g, '').trim(),
                 panggilanMasuk: parseInt(row['Panggilan Masuk']?.replace(/,/g, '') || '0', 10),
                 panggilanDijawab: parseInt(row['Panggilan Dijawab Petugas']?.replace(/,/g, '') || '0', 10),
+                panggilanTidakTerjawab: parseInt(row['Panggilan Tidak Terjawab']?.replace(/,/g, '') || '0', 10),
                 persenDijawab: normalizePercentDisplay(row['% Panggilan Dijawab Petugas'] || ''),
                 rataWaktu: row['Rata - Rata Waktu Layanan'] || '',
                 dijawabKurang20: normalizePercentDisplay(row['Panggilan Dijawab \n< 20 Detik'] || row['Panggilan Dijawab < 20 Detik'] || ''),
@@ -206,6 +238,7 @@ export async function fetchSheetData(): Promise<DataRow[]> {
                 persenTuntas: normalizePercentDisplay(row['% Tuntas pada Layanan CC 165'] || ''),
                 disposisi: parseInt((row['Tidak Tuntas pada Layanan CC 165'] || row['Disposisi Kantor Cabang'] || '0').replace(/,/g, ''), 10),
                 persenDisposisi: normalizePercentDisplay(row['% Tidak Tuntas pada Layanan CC 165'] || row['% Disposisi'] || ''),
+                kategoriLainnya: otherKey ? parseInt(String(row[otherKey] || '0').replace(/,/g, ''), 10) : 0,
               };
             });
           resolve(dataRows.length > 0 ? dataRows : DEFAULT_TRAFFIC_CALL_DATA);
@@ -221,106 +254,133 @@ export async function fetchSheetData(): Promise<DataRow[]> {
   }
 }
 
-// Fetch Category Breakdown Dataset (Informasi, Pengaduan, Permintaan)
+function parseCategoryRows(rawRows: string[][]): CategoryBreakdownData | null {
+  let currentCategory: 'informasi' | 'pengaduan' | 'permintaan' | '' = '';
+  const totals = {
+    informasi: 1172672,
+    permintaan: 158305,
+    pengaduan: 12896,
+    total: 1343873
+  };
+
+  const result: CategoryBreakdownData = {
+    informasi: [],
+    pengaduan: [],
+    permintaan: [],
+    totals
+  };
+
+  for (const row of rawRows) {
+    if (!row || row.length < 2) continue;
+    const col0 = (row[0] || '').trim();
+    const col1 = (row[1] || '').trim();
+    const col2 = (row[2] || '').trim();
+
+    if (!col0 && !col1) continue;
+
+    const lowerCol0 = col0.toLowerCase();
+    const lowerCol1 = col1.toLowerCase();
+
+    if (lowerCol0 === 'informasi' && (lowerCol1 === 'jumlah' || lowerCol1 === '%' || col2 === '%')) {
+      currentCategory = 'informasi';
+      continue;
+    }
+    if (lowerCol0 === 'pengaduan' && (lowerCol1 === 'jumlah' || lowerCol1 === '%' || col2 === '%')) {
+      currentCategory = 'pengaduan';
+      continue;
+    }
+    if (lowerCol0 === 'permintaan' && (lowerCol1 === 'jumlah' || lowerCol1 === '%' || col2 === '%')) {
+      currentCategory = 'permintaan';
+      continue;
+    }
+
+    // Capture summary/total row inside category table to keep category totals synced with sheet
+    if (lowerCol0 === 'jumlah' || lowerCol0 === 'total') {
+      if (currentCategory && col1) {
+        const parsedCatTotal = parseInt(col1.replace(/[^\d]/g, '') || '0', 10);
+        if (parsedCatTotal > 0) {
+          totals[currentCategory] = parsedCatTotal;
+        }
+      }
+      continue;
+    }
+
+    if (currentCategory && col0) {
+      const jumlah = parseInt(col1.replace(/[^\d]/g, '') || '0', 10);
+      const rawPct = parseFloat(col2.replace('%', '').replace(',', '.'));
+      const catTotal = totals[currentCategory] || 1;
+      const calcPersenVal = !isNaN(rawPct) && rawPct > 0
+        ? Number(rawPct.toFixed(2))
+        : Number(((jumlah / catTotal) * 100).toFixed(2));
+      const persenFormatted = calcPersenVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+      result[currentCategory].push({
+        topik: col0,
+        jumlah,
+        persen: persenFormatted,
+        persenVal: calcPersenVal
+      });
+    }
+  }
+
+  if (result.informasi.length === 0 && result.pengaduan.length === 0 && result.permintaan.length === 0) {
+    return null;
+  }
+
+  // Recalculate percentages if needed based on final category totals
+  (['informasi', 'pengaduan', 'permintaan'] as const).forEach((catKey) => {
+    const catTotal = totals[catKey] || 1;
+    result[catKey] = result[catKey].map((item) => {
+      const calcPersenVal = item.persenVal > 0
+        ? item.persenVal
+        : Number(((item.jumlah / catTotal) * 100).toFixed(2));
+      const persenFormatted = calcPersenVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+      return {
+        ...item,
+        persen: persenFormatted,
+        persenVal: calcPersenVal
+      };
+    });
+  });
+
+  totals.total = totals.informasi + totals.permintaan + totals.pengaduan;
+  result.totals = totals;
+  return result;
+}
+
+// Fetch Category Breakdown Dataset (Informasi, Pengaduan, Permintaan) from sheet "topik voice"
 export async function fetchCategoryBreakdown(): Promise<CategoryBreakdownData> {
   try {
-    const res = await fetch(CSV_URL_CATEGORY);
+    const res = await fetch(`${GVIZ_URL_TOPIK_VOICE}&_cb=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const text = await res.text();
+      const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?/s);
+      if (match && match[1]) {
+        const json = JSON.parse(match[1]);
+        const rows = json.table?.rows || [];
+        const rawRows: string[][] = rows.map((r: any) => {
+          const c = r.c || [];
+          return [
+            getCellStr(c[0]),
+            getCellStr(c[1]),
+            getCellStr(c[2]),
+          ];
+        });
+        const parsedGviz = parseCategoryRows(rawRows);
+        if (parsedGviz) return parsedGviz;
+      }
+    }
+  } catch (err) {
+    console.warn('GViz topik voice fetch failed, trying CSV fallback:', err);
+  }
+
+  try {
+    const res = await fetch(CSV_URL_CATEGORY, { cache: 'no-store' });
     if (!res.ok) return DEFAULT_CATEGORY_DATA;
-    
+
     const csvText = await res.text();
     const parsed = Papa.parse<string[]>(csvText, { skipEmptyLines: true });
-    
-    let currentCategory: 'informasi' | 'pengaduan' | 'permintaan' | '' = '';
-    const totals = {
-      informasi: 1049892,
-      permintaan: 142859,
-      pengaduan: 11177,
-      total: 1203928
-    };
-
-    const result: CategoryBreakdownData = {
-      informasi: [],
-      pengaduan: [],
-      permintaan: [],
-      totals
-    };
-    
-    for (const row of parsed.data) {
-      if (!row || row.length < 2) continue;
-      const col0 = (row[0] || '').trim();
-      const col1 = (row[1] || '').trim();
-      const col2 = (row[2] || '').trim();
-      
-      if (!col0 && !col1) continue;
-      
-      const lowerCol0 = col0.toLowerCase();
-      const lowerCol1 = col1.toLowerCase();
-      
-      if (lowerCol0 === 'informasi' && (lowerCol1 === 'jumlah' || lowerCol1 === '%')) {
-        currentCategory = 'informasi';
-        continue;
-      }
-      if (lowerCol0 === 'pengaduan' && (lowerCol1 === 'jumlah' || lowerCol1 === '%')) {
-        currentCategory = 'pengaduan';
-        continue;
-      }
-      if (lowerCol0 === 'permintaan' && (lowerCol1 === 'jumlah' || lowerCol1 === '%')) {
-        currentCategory = 'permintaan';
-        continue;
-      }
-      
-      // Capture summary/total row inside category table to keep category totals synced with sheet
-      if (lowerCol0 === 'jumlah' || lowerCol0 === 'total') {
-        if (currentCategory && col1) {
-          const parsedCatTotal = parseInt(col1.replace(/,/g, '') || '0', 10);
-          if (parsedCatTotal > 0) {
-            totals[currentCategory] = parsedCatTotal;
-          }
-        }
-        continue;
-      }
-
-      if (currentCategory && col0) {
-        const jumlah = parseInt(col1.replace(/,/g, '') || '0', 10);
-        const rawPct = parseFloat(col2.replace('%', '').replace(',', '.'));
-        const catTotal = totals[currentCategory] || 1;
-        const calcPersenVal = !isNaN(rawPct) && rawPct > 0
-          ? Number(rawPct.toFixed(2))
-          : Number(((jumlah / catTotal) * 100).toFixed(2));
-        const persenFormatted = calcPersenVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-        result[currentCategory].push({
-          topik: col0,
-          jumlah,
-          persen: persenFormatted,
-          persenVal: calcPersenVal
-        });
-      }
-    }
-    
-    // Recalculate percentages if needed based on final category totals
-    (['informasi', 'pengaduan', 'permintaan'] as const).forEach((catKey) => {
-      const catTotal = totals[catKey] || 1;
-      result[catKey] = result[catKey].map((item) => {
-        const calcPersenVal = item.persenVal > 0
-          ? item.persenVal
-          : Number(((item.jumlah / catTotal) * 100).toFixed(2));
-        const persenFormatted = calcPersenVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-        return {
-          ...item,
-          persen: persenFormatted,
-          persenVal: calcPersenVal
-        };
-      });
-    });
-
-    totals.total = totals.informasi + totals.permintaan + totals.pengaduan;
-    result.totals = totals;
-    
-    if (result.informasi.length === 0 && result.pengaduan.length === 0 && result.permintaan.length === 0) {
-      return DEFAULT_CATEGORY_DATA;
-    }
-    
-    return result;
+    const parsedCsv = parseCategoryRows(parsed.data);
+    return parsedCsv || DEFAULT_CATEGORY_DATA;
   } catch (error) {
     console.warn("Could not fetch category breakdown from Google Sheets, using fallback:", error);
     return DEFAULT_CATEGORY_DATA;

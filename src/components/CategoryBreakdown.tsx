@@ -15,10 +15,13 @@ interface CategoryBreakdownProps {
     info: number;
     req: number;
     comp: number;
+    other?: number;
+    mainTotal?: number;
     total: number;
     infoPct: number;
     reqPct: number;
     compPct: number;
+    otherPct?: number;
   };
   periodLabel?: string;
 }
@@ -26,11 +29,11 @@ interface CategoryBreakdownProps {
 export function CategoryBreakdown({ categoryData, categoryTotals, periodLabel = 'Januari sd Oktober 2026' }: CategoryBreakdownProps) {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'informasi' | 'permintaan' | 'pengaduan'>('all');
 
-  // Official Category Totals from Spreadsheet Traffic Call
-  const officialInfoTotal = categoryTotals?.info || categoryData.totals?.informasi || 1173356;
-  const officialReqTotal = categoryTotals?.req || categoryData.totals?.permintaan || 158305;
-  const officialCompTotal = categoryTotals?.comp || categoryData.totals?.pengaduan || 12908;
-  const officialGrandTotal = categoryTotals?.total || categoryData.totals?.total || (officialInfoTotal + officialReqTotal + officialCompTotal) || 1344569;
+  // Official Category Totals from Spreadsheet sheet "topik voice"
+  const officialInfoTotal = categoryData.totals?.informasi || categoryTotals?.info || 1172672;
+  const officialReqTotal = categoryData.totals?.permintaan || categoryTotals?.req || 158305;
+  const officialCompTotal = categoryData.totals?.pengaduan || categoryTotals?.comp || 12896;
+  const officialGrandTotal = categoryData.totals?.total || (officialInfoTotal + officialReqTotal + officialCompTotal) || 1343873;
 
   const categories = [
     {

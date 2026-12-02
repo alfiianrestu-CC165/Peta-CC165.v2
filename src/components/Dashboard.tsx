@@ -176,38 +176,50 @@ export function Dashboard({ user, onLogout }: DashboardProps = {}) {
     const info = useSummary && summaryRow.informasi ? summaryRow.informasi : chartData.reduce((sum, item) => sum + (item.informasi || 0), 0);
     const req = useSummary && summaryRow.permintaan ? summaryRow.permintaan : chartData.reduce((sum, item) => sum + (item.permintaan || 0), 0);
     const comp = useSummary && summaryRow.pengaduan ? summaryRow.pengaduan : chartData.reduce((sum, item) => sum + (item.pengaduan || 0), 0);
-    const total = useSummary && summaryRow.total ? summaryRow.total : (info + req + comp);
+    const other = useSummary && typeof summaryRow.kategoriLainnya === 'number'
+      ? summaryRow.kategoriLainnya
+      : chartData.reduce((sum, item) => sum + (item.kategoriLainnya || 0), 0);
+    const mainTotal = useSummary && summaryRow.total ? summaryRow.total : (info + req + comp);
+    const total = info + req + comp + other;
 
     if (total === 0) {
       return {
-        chartData: [{ name: 'Kategori', Informasi: 0, Permintaan: 0, Pengaduan: 0 }],
+        chartData: [{ name: 'Kategori', Informasi: 0, Permintaan: 0, Pengaduan: 0, Lainnya: 0 }],
         info: 0,
         req: 0,
         comp: 0,
+        other: 0,
+        mainTotal: 0,
         total: 0,
         infoPct: 0,
         reqPct: 0,
-        compPct: 0
+        compPct: 0,
+        otherPct: 0
       };
     }
 
     const infoPct = Number(((info / total) * 100).toFixed(2));
     const reqPct = Number(((req / total) * 100).toFixed(2));
-    const compPct = Number((100 - infoPct - reqPct).toFixed(2));
+    const compPct = Number(((comp / total) * 100).toFixed(2));
+    const otherPct = Number(Math.max(0, 100 - infoPct - reqPct - compPct).toFixed(2));
 
     return {
       chartData: [{
         name: 'Kategori',
         Informasi: infoPct,
         Permintaan: reqPct,
-        Pengaduan: compPct
+        Pengaduan: compPct,
+        Lainnya: otherPct
       }],
       info,
       req,
       comp,
+      other,
+      mainTotal,
       infoPct,
       reqPct,
       compPct,
+      otherPct,
       total
     };
   }, [chartData, summaryRow, searchTerm]);
