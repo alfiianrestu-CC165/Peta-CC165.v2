@@ -64,6 +64,17 @@ export function IndonesiaBranchMap({
     return Math.max(...branches.map(b => b.total), 1);
   }, [branches]);
 
+  const provinceCount = useMemo(() => {
+    const s = new Set<string>();
+    branches.forEach(b => {
+      if (b.provinsi) s.add(b.provinsi);
+    });
+    return s.size || 37;
+  }, [branches]);
+
+  const hasOctober = useMemo(() => branches.some(b => b.oktober > 0), [branches]);
+  const monthCount = hasOctober ? 10 : 9;
+
   // Center coordinates calculation based on selected region or nationwide
   const { mapCenter, mapZoom } = useMemo(() => {
     if (highlightedBranch) {
@@ -132,7 +143,7 @@ export function IndonesiaBranchMap({
                 Peta Interaktif Sebaran Pemanfaatan per Kantor Cabang
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Visualisasi spasial 126 Kantor Cabang BPJS Kesehatan di 38 Provinsi se-Indonesia (Periode Jan – Sep 2026)
+                Visualisasi spasial {branches.length || 126} Kantor Cabang BPJS Kesehatan di {provinceCount} Provinsi se-Indonesia (Periode {hasOctober ? 'Jan – Okt 2026' : 'Jan – Sep 2026'})
               </p>
             </div>
           </div>
@@ -256,7 +267,7 @@ export function IndonesiaBranchMap({
                         <div className="flex justify-between items-center text-[11px] text-slate-500 mt-1 pt-1 border-t border-slate-200/60">
                           <span>Rata-rata / Bulan:</span>
                           <span className="font-semibold text-slate-700">
-                            {new Intl.NumberFormat('id-ID').format(Math.round(branch.total / 9))}
+                            {new Intl.NumberFormat('id-ID').format(Math.round(branch.total / monthCount))}
                           </span>
                         </div>
                       </div>
@@ -272,7 +283,7 @@ export function IndonesiaBranchMap({
                         <div><span className="text-slate-400 block">Jul</span>{branch.juli.toLocaleString('id-ID')}</div>
                         <div><span className="text-slate-400 block">Agu</span>{branch.agustus.toLocaleString('id-ID')}</div>
                         <div><span className="text-slate-400 block">Sep</span>{branch.september.toLocaleString('id-ID')}</div>
-                        <div className="font-bold text-blue-700 bg-blue-50 rounded"><span className="text-blue-500 block font-normal">Tot</span>{branch.total.toLocaleString('id-ID')}</div>
+                        <div><span className="text-slate-400 block">Okt</span>{branch.oktober.toLocaleString('id-ID')}</div>
                       </div>
                     </div>
                   </Popup>

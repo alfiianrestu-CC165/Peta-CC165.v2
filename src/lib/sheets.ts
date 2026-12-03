@@ -25,7 +25,10 @@ const CSV_URL_MAIN = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?
 const CSV_URL_CATEGORY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=801320162`;
 export const CSV_URL_REGIONAL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1804505187`;
 export const CSV_URL_SEGMENT = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=695192154`;
-export const CSV_URL_SURVEY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=survei%20kepuasan&range=A1:K12&headers=0`;
+export const GVIZ_URL_REGIONAL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Data Pemanfaatan Per KC')}&headers=0`;
+export const GVIZ_URL_SEGMENT = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Data Pemanfaatan Per Segmen')}&headers=0`;
+export const GVIZ_URL_SURVEY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('survei kepuasan')}&headers=0`;
+export const CSV_URL_SURVEY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('survei kepuasan')}&range=A1:K30&headers=0`;
 export const GVIZ_URL_SOCIAL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Data%20Pemanfaatan%20Media%20Sosial`;
 export const GVIZ_URL_SOCIAL_TOPICS = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Topik%20medsos`;
 
@@ -387,146 +390,188 @@ export async function fetchCategoryBreakdown(): Promise<CategoryBreakdownData> {
   }
 }
 
-// Fetch Regional Breakdown Dataset (Pemanfaatan per Kedeputian Wilayah & Kantor Cabang)
+function parseRegionalRows(rawRows: string[][]): RegionalData | null {
+  const branches: BranchOfficeData[] = [];
+  const regionMap = new Map<string, RegionalSummaryItem>();
+  const provinceMap = new Map<string, number>();
+  const totals = {
+    januari: 0,
+    februari: 0,
+    maret: 0,
+    april: 0,
+    mei: 0,
+    juni: 0,
+    juli: 0,
+    agustus: 0,
+    september: 0,
+    oktober: 0,
+    total: 0
+  };
+
+  const parseNum = (val: string) => parseInt((val || '0').replace(/[^0-9-]/g, ''), 10) || 0;
+
+  for (let i = 0; i < rawRows.length; i++) {
+    const row = rawRows[i];
+    if (!row || row.length < 4) continue;
+
+    const kc = (row[0] || '').trim();
+    const kw = (row[1] || '').trim();
+    const prov = (row[2] || '').trim();
+
+    if (!kw || !kw.toLowerCase().includes('kedeputian wilayah') || !kc || kc.toLowerCase() === 'kantor cabang') {
+      continue;
+    }
+
+    const jan = parseNum(row[3]);
+    const feb = parseNum(row[4]);
+    const mar = parseNum(row[5]);
+    const apr = parseNum(row[6]);
+    const may = parseNum(row[7]);
+    const jun = parseNum(row[8]);
+    const jul = parseNum(row[9]);
+    const aug = parseNum(row[10]);
+    const sep = parseNum(row[11]);
+    const oct = parseNum(row[12]);
+    const branchTotal = jan + feb + mar + apr + may + jun + jul + aug + sep + oct;
+
+    const branchObj: BranchOfficeData = {
+      kantorCabang: kc,
+      kedeputianWilayah: kw,
+      provinsi: prov,
+      januari: jan,
+      februari: feb,
+      maret: mar,
+      april: apr,
+      mei: may,
+      juni: jun,
+      juli: jul,
+      agustus: aug,
+      september: sep,
+      oktober: oct,
+      total: branchTotal
+    };
+
+    branches.push(branchObj);
+
+    totals.januari += jan;
+    totals.februari += feb;
+    totals.maret += mar;
+    totals.april += apr;
+    totals.mei += may;
+    totals.juni += jun;
+    totals.juli += jul;
+    totals.agustus += aug;
+    totals.september += sep;
+    totals.oktober += oct;
+    totals.total += branchTotal;
+
+    if (!regionMap.has(kw)) {
+      const romanId = kw.replace(/kedeputian wilayah/i, '').trim();
+      regionMap.set(kw, {
+        kedeputianWilayah: kw,
+        romanId,
+        provinces: [],
+        branchCount: 0,
+        januari: 0,
+        februari: 0,
+        maret: 0,
+        april: 0,
+        mei: 0,
+        juni: 0,
+        juli: 0,
+        agustus: 0,
+        september: 0,
+        oktober: 0,
+        total: 0,
+        percentage: 0,
+        branches: []
+      });
+    }
+
+    const reg = regionMap.get(kw)!;
+    reg.branches.push(branchObj);
+    reg.branchCount += 1;
+    if (prov && !reg.provinces.includes(prov)) {
+      reg.provinces.push(prov);
+    }
+    reg.januari += jan;
+    reg.februari += feb;
+    reg.maret += mar;
+    reg.april += apr;
+    reg.mei += may;
+    reg.juni += jun;
+    reg.juli += jul;
+    reg.agustus += aug;
+    reg.september += sep;
+    reg.oktober += oct;
+    reg.total += branchTotal;
+
+    if (prov) {
+      provinceMap.set(prov, (provinceMap.get(prov) || 0) + branchTotal);
+    }
+  }
+
+  if (branches.length === 0) return null;
+
+  const regions = Array.from(regionMap.values()).map(r => ({
+    ...r,
+    percentage: totals.total > 0 ? (r.total / totals.total) * 100 : 0
+  }));
+
+  const provinces = Array.from(provinceMap.entries())
+    .map(([name, total]) => ({
+      name,
+      total,
+      region: branches.find(b => b.provinsi === name)?.kedeputianWilayah || ''
+    }))
+    .sort((a, b) => b.total - a.total);
+
+  return {
+    regions,
+    branches,
+    provinces,
+    totals
+  };
+}
+
+// Fetch Regional Breakdown Dataset (Data Pemanfaatan Per KC)
 export async function fetchRegionalData(): Promise<RegionalData> {
   const emptyResult: RegionalData = {
     regions: [],
     branches: [],
     provinces: [],
-    totals: { januari: 0, februari: 0, maret: 0, april: 0, mei: 0, juni: 0, juli: 0, agustus: 0, september: 0, total: 0 }
+    totals: { januari: 0, februari: 0, maret: 0, april: 0, mei: 0, juni: 0, juli: 0, agustus: 0, september: 0, oktober: 0, total: 0 }
   };
 
   try {
-    const res = await fetch(CSV_URL_REGIONAL);
-    if (!res.ok) throw new Error("Gagal mengambil data wilayah dari Google Sheets");
-    
-    const csvText = await res.text();
-    const parsed = Papa.parse<string[]>(csvText, { skipEmptyLines: true });
-    
-    const branches: BranchOfficeData[] = [];
-    const regionMap = new Map<string, RegionalSummaryItem>();
-    const provinceMap = new Map<string, number>();
-    const totals = { januari: 0, februari: 0, maret: 0, april: 0, mei: 0, juni: 0, juli: 0, agustus: 0, september: 0, total: 0 };
-    
-    // Rows usually start with Header at row 0 and row 1, data starts row 2
-    for (let i = 0; i < parsed.data.length; i++) {
-      const row = parsed.data[i];
-      if (!row || row.length < 4) continue;
-      
-      const kc = (row[0] || '').trim();
-      const kw = (row[1] || '').trim();
-      const prov = (row[2] || '').trim();
-      
-      // Skip header rows
-      if (!kw || !kw.toLowerCase().includes('kedeputian wilayah') || !kc || kc.toLowerCase() === 'kantor cabang') {
-        continue;
-      }
-      
-      const jan = parseInt((row[3] || '0').replace(/,/g, ''), 10) || 0;
-      const feb = parseInt((row[4] || '0').replace(/,/g, ''), 10) || 0;
-      const mar = parseInt((row[5] || '0').replace(/,/g, ''), 10) || 0;
-      const apr = parseInt((row[6] || '0').replace(/,/g, ''), 10) || 0;
-      const may = parseInt((row[7] || '0').replace(/,/g, ''), 10) || 0;
-      const jun = parseInt((row[8] || '0').replace(/,/g, ''), 10) || 0;
-      const jul = parseInt((row[9] || '0').replace(/,/g, ''), 10) || 0;
-      const aug = parseInt((row[10] || '0').replace(/,/g, ''), 10) || 0;
-      const sep = parseInt((row[11] || '0').replace(/,/g, ''), 10) || 0;
-      const branchTotal = jan + feb + mar + apr + may + jun + jul + aug + sep;
-      
-      const branchObj: BranchOfficeData = {
-        kantorCabang: kc,
-        kedeputianWilayah: kw,
-        provinsi: prov,
-        januari: jan,
-        februari: feb,
-        maret: mar,
-        april: apr,
-        mei: may,
-        juni: jun,
-        juli: jul,
-        agustus: aug,
-        september: sep,
-        total: branchTotal
-      };
-      
-      branches.push(branchObj);
-      
-      totals.januari += jan;
-      totals.februari += feb;
-      totals.maret += mar;
-      totals.april += apr;
-      totals.mei += may;
-      totals.juni += jun;
-      totals.juli += jul;
-      totals.agustus += aug;
-      totals.september += sep;
-      totals.total += branchTotal;
-      
-      if (!regionMap.has(kw)) {
-        const romanId = kw.replace(/kedeputian wilayah/i, '').trim();
-        regionMap.set(kw, {
-          kedeputianWilayah: kw,
-          romanId,
-          provinces: [],
-          branchCount: 0,
-          januari: 0,
-          februari: 0,
-          maret: 0,
-          april: 0,
-          mei: 0,
-          juni: 0,
-          juli: 0,
-          agustus: 0,
-          september: 0,
-          total: 0,
-          percentage: 0,
-          branches: []
+    const res = await fetch(`${GVIZ_URL_REGIONAL}&_cb=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const text = await res.text();
+      const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?/s);
+      if (match && match[1]) {
+        const json = JSON.parse(match[1]);
+        const rows = json.table?.rows || [];
+        const rawRows: string[][] = rows.map((r: any) => {
+          const c = r.c || [];
+          return Array.from({ length: 13 }, (_, idx) => getCellStr(c[idx]));
         });
-      }
-      
-      const reg = regionMap.get(kw)!;
-      reg.branches.push(branchObj);
-      reg.branchCount += 1;
-      if (prov && !reg.provinces.includes(prov)) {
-        reg.provinces.push(prov);
-      }
-      reg.januari += jan;
-      reg.februari += feb;
-      reg.maret += mar;
-      reg.april += apr;
-      reg.mei += may;
-      reg.juni += jun;
-      reg.juli += jul;
-      reg.agustus += aug;
-      reg.september += sep;
-      reg.total += branchTotal;
-      
-      if (prov) {
-        provinceMap.set(prov, (provinceMap.get(prov) || 0) + branchTotal);
+        const parsedGviz = parseRegionalRows(rawRows);
+        if (parsedGviz) return parsedGviz;
       }
     }
-    
-    const regions = Array.from(regionMap.values()).map(r => ({
-      ...r,
-      percentage: totals.total > 0 ? (r.total / totals.total) * 100 : 0
-    }));
-    
-    const provinces = Array.from(provinceMap.entries())
-      .map(([name, total]) => ({
-        name,
-        total,
-        region: branches.find(b => b.provinsi === name)?.kedeputianWilayah || ""
-      }))
-      .sort((a, b) => b.total - a.total);
-      
-    return {
-      regions,
-      branches,
-      provinces,
-      totals
-    };
+  } catch (err) {
+    console.warn('GViz Data Pemanfaatan Per KC fetch failed, trying CSV fallback:', err);
+  }
+
+  try {
+    const res = await fetch(`${CSV_URL_REGIONAL}&_cb=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Gagal mengambil data wilayah dari Google Sheets');
+
+    const csvText = await res.text();
+    const parsed = Papa.parse<string[]>(csvText, { skipEmptyLines: true });
+    return parseRegionalRows(parsed.data) || emptyResult;
   } catch (error) {
-    console.warn("Could not fetch regional data from Google Sheets:", error);
+    console.warn('Could not fetch regional data from Google Sheets:', error);
     return emptyResult;
   }
 }
@@ -555,137 +600,217 @@ export function getKedeputianWilayahIndex(name: string): number {
   return 999;
 }
 
-// Fetch Participant Segment Dataset (Data Pemanfaatan Per Segmen - GID: 695192154)
-export async function fetchParticipantSegmentData(): Promise<ParticipantSegmentData> {
-  const segmentKeys = ['PBI APBN', 'PBI APBD', 'PBPU', 'PPU PN', 'PPU', 'BP', 'Belum Terdaftar'];
-  const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September'];
+const SEGMENT_KEYS = ['PBI APBN', 'PBI APBD', 'PBPU', 'PPU PN', 'PPU', 'BP', 'Belum Terdaftar'] as const;
+const SEGMENT_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober'] as const;
 
-  try {
-    const res = await fetch(CSV_URL_SEGMENT);
-    if (!res.ok) throw new Error("Gagal mengambil data segmen peserta dari Google Sheets");
-    
-    const csvText = await res.text();
-    const parsed = Papa.parse<string[]>(csvText, { skipEmptyLines: true });
-    
-    const segmentMonthlyTotals: Record<string, { januari: number; februari: number; maret: number; april: number; mei: number; juni: number; juli: number; agustus: number; september: number }> = {};
-    segmentKeys.forEach(k => {
-      segmentMonthlyTotals[k] = { januari: 0, februari: 0, maret: 0, april: 0, mei: 0, juni: 0, juli: 0, agustus: 0, september: 0 };
+function parseSegmentRows(rawRows: string[][]): ParticipantSegmentData | null {
+  const parseNum = (val: string) => parseInt((val || '0').replace(/[^0-9-]/g, ''), 10) || 0;
+
+  // Detect active month count (up to 10: Januari..Oktober) from TOTAL row or first regional row
+  const refRow =
+    rawRows.find((r) => (r[0] || '').trim().toUpperCase() === 'TOTAL') ||
+    rawRows.find((r) => {
+      const c0 = (r[0] || '').trim();
+      const idx = getKedeputianWilayahIndex(c0);
+      return c0.toUpperCase().startsWith('KEDEPUTIAN WILAYAH') && idx >= 1 && idx <= 12;
     });
 
-    const monthlySummaries: MonthlySegmentSummary[] = months.map(m => ({
-      bulan: m,
-      'PBI APBN': 0,
-      'PBI APBD': 0,
-      'PBPU': 0,
-      'PPU PN': 0,
-      'PPU': 0,
-      'BP': 0,
-      'Belum Terdaftar': 0,
-      total: 0
-    }));
+  if (!refRow) return null;
 
-    const regionalSegments: RegionalSegmentItem[] = [];
-    let grandTotal = 0;
+  let activeMonthsCount = 0;
+  for (let m = 0; m < SEGMENT_MONTHS.length; m++) {
+    const startCol = 1 + m * 8;
+    const blockHasData = Array.from({ length: 8 }, (_, offset) => parseNum(refRow[startCol + offset] || '')).some((v) => v > 0);
+    if (blockHasData) {
+      activeMonthsCount = m + 1;
+    }
+  }
+  if (activeMonthsCount === 0) activeMonthsCount = 10;
 
-    // Find TOTAL row or calculate from Regional rows
-    for (const row of parsed.data) {
-      if (!row || row.length < 20) continue;
-      const col0 = (row[0] || '').trim();
+  const activeMonths = SEGMENT_MONTHS.slice(0, activeMonthsCount);
 
-      // Regional rows (Only Kedeputian Wilayah I s.d. XII, ignore generic header "KEDEPUTIAN WILAYAH")
-      const romanIndex = getKedeputianWilayahIndex(col0);
-      if (col0.startsWith('KEDEPUTIAN WILAYAH') && !col0.includes('JANUARI') && romanIndex >= 1 && romanIndex <= 12) {
-        const romanId = col0.replace(/KEDEPUTIAN WILAYAH/i, '').trim();
-        const regItem: RegionalSegmentItem = {
-          kedeputianWilayah: col0,
-          romanId: romanId || `Wilayah ${romanIndex}`,
-          'PBI APBN': 0,
-          'PBI APBD': 0,
-          'PBPU': 0,
-          'PPU PN': 0,
-          'PPU': 0,
-          'BP': 0,
-          'Belum Terdaftar': 0,
-          total: 0,
-          percentage: 0
-        };
+  const segmentMonthlyTotals: Record<string, {
+    januari: number;
+    februari: number;
+    maret: number;
+    april: number;
+    mei: number;
+    juni: number;
+    juli: number;
+    agustus: number;
+    september: number;
+    oktober: number;
+  }> = {};
 
-        for (let m = 0; m < 9; m++) {
-          const startCol = 1 + m * 8;
-          for (let s = 0; s < 7; s++) {
-            const segName = segmentKeys[s];
-            const val = parseInt((row[startCol + s] || '0').replace(/,/g, ''), 10) || 0;
-            (regItem as any)[segName] += val;
-            regItem.total += val;
-          }
+  SEGMENT_KEYS.forEach((k) => {
+    segmentMonthlyTotals[k] = {
+      januari: 0,
+      februari: 0,
+      maret: 0,
+      april: 0,
+      mei: 0,
+      juni: 0,
+      juli: 0,
+      agustus: 0,
+      september: 0,
+      oktober: 0
+    };
+  });
+
+  const monthlySummaries: MonthlySegmentSummary[] = activeMonths.map((m) => ({
+    bulan: m,
+    'PBI APBN': 0,
+    'PBI APBD': 0,
+    'PBPU': 0,
+    'PPU PN': 0,
+    'PPU': 0,
+    'BP': 0,
+    'Belum Terdaftar': 0,
+    total: 0
+  }));
+
+  const regionalSegments: RegionalSegmentItem[] = [];
+  let grandTotal = 0;
+
+  for (const row of rawRows) {
+    if (!row || row.length < 20) continue;
+    const col0 = (row[0] || '').trim();
+
+    const romanIndex = getKedeputianWilayahIndex(col0);
+    if (col0.toUpperCase().startsWith('KEDEPUTIAN WILAYAH') && !col0.toUpperCase().includes('JANUARI') && romanIndex >= 1 && romanIndex <= 12) {
+      const romanId = col0.replace(/KEDEPUTIAN WILAYAH/i, '').trim();
+      const regItem: RegionalSegmentItem = {
+        kedeputianWilayah: col0,
+        romanId: romanId || `Wilayah ${romanIndex}`,
+        'PBI APBN': 0,
+        'PBI APBD': 0,
+        'PBPU': 0,
+        'PPU PN': 0,
+        'PPU': 0,
+        'BP': 0,
+        'Belum Terdaftar': 0,
+        total: 0,
+        percentage: 0
+      };
+
+      for (let m = 0; m < activeMonthsCount; m++) {
+        const startCol = 1 + m * 8;
+        for (let s = 0; s < 7; s++) {
+          const segName = SEGMENT_KEYS[s];
+          const val = parseNum(row[startCol + s] || '');
+          (regItem as any)[segName] += val;
+          regItem.total += val;
         }
-        regionalSegments.push(regItem);
       }
-
-      // Total row
-      if (col0 === 'TOTAL') {
-        for (let m = 0; m < 9; m++) {
-          const startCol = 1 + m * 8;
-          const monthKey = months[m].toLowerCase() as 'januari' | 'februari' | 'maret' | 'april' | 'mei' | 'juni' | 'juli' | 'agustus' | 'september';
-          let mTotal = 0;
-          
-          for (let s = 0; s < 7; s++) {
-            const segName = segmentKeys[s];
-            const val = parseInt((row[startCol + s] || '0').replace(/,/g, ''), 10) || 0;
-            segmentMonthlyTotals[segName][monthKey] = val;
-            (monthlySummaries[m] as any)[segName] = val;
-            mTotal += val;
-          }
-          monthlySummaries[m].total = mTotal;
-          grandTotal += mTotal;
-        }
-      }
+      regionalSegments.push(regItem);
     }
 
-    // If grandTotal not computed from TOTAL row, compute from regional
-    if (grandTotal === 0 && regionalSegments.length > 0) {
-      grandTotal = regionalSegments.reduce((sum, r) => sum + r.total, 0);
+    if (col0.toUpperCase() === 'TOTAL') {
+      grandTotal = 0;
+      for (let m = 0; m < activeMonthsCount; m++) {
+        const startCol = 1 + m * 8;
+        const monthKey = activeMonths[m].toLowerCase() as keyof typeof segmentMonthlyTotals['PBPU'];
+        let mTotal = 0;
+
+        for (let s = 0; s < 7; s++) {
+          const segName = SEGMENT_KEYS[s];
+          const val = parseNum(row[startCol + s] || '');
+          segmentMonthlyTotals[segName][monthKey] = val;
+          (monthlySummaries[m] as any)[segName] = val;
+          mTotal += val;
+        }
+        monthlySummaries[m].total = mTotal;
+        grandTotal += mTotal;
+      }
     }
+  }
 
-    // Sort regional segments sequentially from Kedeputian Wilayah I to XII
-    regionalSegments.sort((a, b) => getKedeputianWilayahIndex(a.kedeputianWilayah) - getKedeputianWilayahIndex(b.kedeputianWilayah));
+  if (regionalSegments.length === 0 && grandTotal === 0) return null;
 
-    // Calculate regional percentages
-    regionalSegments.forEach(r => {
-      r.percentage = grandTotal > 0 ? (r.total / grandTotal) * 100 : 0;
-    });
+  // Fallback if TOTAL row wasn't found in rawRows
+  if (grandTotal === 0 && regionalSegments.length > 0) {
+    grandTotal = regionalSegments.reduce((sum, r) => sum + r.total, 0);
+  }
 
-    // Build segments list
-    const segments: SegmentItem[] = segmentKeys.map(key => {
-      const meta = SEGMENT_METADATA[key] || {
-        fullName: key,
-        description: '',
-        color: '#3b82f6'
-      };
-      const monthly = segmentMonthlyTotals[key];
-      const total = monthly.januari + monthly.februari + monthly.maret + monthly.april + monthly.mei + monthly.juni + monthly.juli + monthly.agustus + monthly.september;
-      const percentage = grandTotal > 0 ? (total / grandTotal) * 100 : 0;
+  regionalSegments.sort((a, b) => getKedeputianWilayahIndex(a.kedeputianWilayah) - getKedeputianWilayahIndex(b.kedeputianWilayah));
 
-      return {
-        segmentName: key,
-        fullName: meta.fullName,
-        description: meta.description,
-        color: meta.color,
-        total,
-        percentage,
-        monthly
-      };
-    }).sort((a, b) => b.total - a.total);
+  regionalSegments.forEach((r) => {
+    r.percentage = grandTotal > 0 ? (r.total / grandTotal) * 100 : 0;
+  });
+
+  const segments: SegmentItem[] = SEGMENT_KEYS.map((key) => {
+    const meta = SEGMENT_METADATA[key] || {
+      fullName: key,
+      description: '',
+      color: '#3b82f6'
+    };
+    const monthly = segmentMonthlyTotals[key];
+    const total =
+      monthly.januari +
+      monthly.februari +
+      monthly.maret +
+      monthly.april +
+      monthly.mei +
+      monthly.juni +
+      monthly.juli +
+      monthly.agustus +
+      monthly.september +
+      monthly.oktober;
+    const percentage = grandTotal > 0 ? (total / grandTotal) * 100 : 0;
 
     return {
-      segments,
-      monthlyData: monthlySummaries,
-      regionalSegments,
-      grandTotal
+      segmentName: key,
+      fullName: meta.fullName,
+      description: meta.description,
+      color: meta.color,
+      total,
+      percentage,
+      monthly
     };
+  }).sort((a, b) => b.total - a.total);
+
+  return {
+    segments,
+    monthlyData: monthlySummaries,
+    regionalSegments,
+    grandTotal
+  };
+}
+
+// Fetch Participant Segment Dataset (Data Pemanfaatan Per Segmen)
+export async function fetchParticipantSegmentData(): Promise<ParticipantSegmentData> {
+  try {
+    const res = await fetch(`${GVIZ_URL_SEGMENT}&_cb=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const text = await res.text();
+      const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?/s);
+      if (match && match[1]) {
+        const json = JSON.parse(match[1]);
+        const rows = json.table?.rows || [];
+        const rawRows: string[][] = rows.map((r: any) => {
+          const c = r.c || [];
+          return c.map((cell: any) => getCellStr(cell));
+        });
+        const parsedGviz = parseSegmentRows(rawRows);
+        if (parsedGviz) return parsedGviz;
+      }
+    }
+  } catch (err) {
+    console.warn('GViz Data Pemanfaatan Per Segmen fetch failed, trying CSV fallback:', err);
+  }
+
+  try {
+    const res = await fetch(`${CSV_URL_SEGMENT}&_cb=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Gagal mengambil data segmen peserta dari Google Sheets');
+
+    const csvText = await res.text();
+    const parsed = Papa.parse<string[]>(csvText, { skipEmptyLines: true });
+    const parsedCsv = parseSegmentRows(parsed.data);
+    if (parsedCsv) return parsedCsv;
+    throw new Error('Data segmen kosong');
   } catch (error) {
-    console.warn("Could not fetch participant segment data from Google Sheets:", error);
-    // Return standard fallback based on actual sheet data up to September 2026
+    console.warn('Could not fetch participant segment data from Google Sheets:', error);
+    // Fallback based on actual sheet "Data Pemanfaatan Per Segmen" up to Oktober 2026
     return {
       segments: [
         {
@@ -693,63 +818,63 @@ export async function fetchParticipantSegmentData(): Promise<ParticipantSegmentD
           fullName: SEGMENT_METADATA['PBPU'].fullName,
           description: SEGMENT_METADATA['PBPU'].description,
           color: SEGMENT_METADATA['PBPU'].color,
-          total: 391275,
-          percentage: 36.72,
-          monthly: { januari: 58915, februari: 55600, maret: 40684, april: 42624, mei: 39005, juni: 40449, juli: 39652, agustus: 36308, september: 38038 }
+          total: 437183,
+          percentage: 36.85,
+          monthly: { januari: 58915, februari: 55600, maret: 40684, april: 42624, mei: 39005, juni: 40449, juli: 39652, agustus: 36308, september: 38038, oktober: 45908 }
         },
         {
           segmentName: 'PPU',
           fullName: SEGMENT_METADATA['PPU'].fullName,
           description: SEGMENT_METADATA['PPU'].description,
           color: SEGMENT_METADATA['PPU'].color,
-          total: 274019,
-          percentage: 25.72,
-          monthly: { januari: 40034, februari: 33644, maret: 28158, april: 30428, mei: 29379, juni: 30225, juli: 27285, agustus: 26933, september: 27933 }
+          total: 305552,
+          percentage: 25.75,
+          monthly: { januari: 40034, februari: 33644, maret: 28158, april: 30428, mei: 29379, juni: 30225, juli: 27285, agustus: 26933, september: 27933, oktober: 31533 }
         },
         {
           segmentName: 'PBI APBN',
           fullName: SEGMENT_METADATA['PBI APBN'].fullName,
           description: SEGMENT_METADATA['PBI APBN'].description,
           color: SEGMENT_METADATA['PBI APBN'].color,
-          total: 174940,
-          percentage: 16.42,
-          monthly: { januari: 22407, februari: 37876, maret: 17278, april: 19160, mei: 19078, juni: 17886, juli: 14169, agustus: 13377, september: 13709 }
+          total: 192192,
+          percentage: 16.20,
+          monthly: { januari: 22407, februari: 37876, maret: 17278, april: 19160, mei: 19078, juni: 17886, juli: 14169, agustus: 13377, september: 13709, oktober: 17252 }
         },
         {
           segmentName: 'PBI APBD',
           fullName: SEGMENT_METADATA['PBI APBD'].fullName,
           description: SEGMENT_METADATA['PBI APBD'].description,
           color: SEGMENT_METADATA['PBI APBD'].color,
-          total: 122604,
-          percentage: 11.51,
-          monthly: { januari: 20432, februari: 16524, maret: 11599, april: 13877, mei: 12988, juni: 11526, juli: 12215, agustus: 11493, september: 11950 }
+          total: 138407,
+          percentage: 11.67,
+          monthly: { januari: 20432, februari: 16524, maret: 11599, april: 13877, mei: 12988, juni: 11526, juli: 12215, agustus: 11493, september: 11950, oktober: 15803 }
         },
         {
           segmentName: 'PPU PN',
           fullName: SEGMENT_METADATA['PPU PN'].fullName,
           description: SEGMENT_METADATA['PPU PN'].description,
           color: SEGMENT_METADATA['PPU PN'].color,
-          total: 70506,
-          percentage: 6.62,
-          monthly: { januari: 13906, februari: 11048, maret: 6699, april: 7716, mei: 6938, juni: 6812, juli: 6175, agustus: 5671, september: 5541 }
+          total: 77174,
+          percentage: 6.51,
+          monthly: { januari: 13906, februari: 11048, maret: 6699, april: 7716, mei: 6938, juni: 6812, juli: 6175, agustus: 5671, september: 5541, oktober: 6668 }
         },
         {
           segmentName: 'BP',
           fullName: SEGMENT_METADATA['BP'].fullName,
           description: SEGMENT_METADATA['BP'].description,
           color: SEGMENT_METADATA['BP'].color,
-          total: 19174,
-          percentage: 1.80,
-          monthly: { januari: 2163, februari: 1748, maret: 1909, april: 2267, mei: 2177, juni: 2494, juli: 2076, agustus: 2125, september: 2215 }
+          total: 21641,
+          percentage: 1.82,
+          monthly: { januari: 2163, februari: 1748, maret: 1909, april: 2267, mei: 2177, juni: 2494, juli: 2076, agustus: 2125, september: 2215, oktober: 2467 }
         },
         {
           segmentName: 'Belum Terdaftar',
           fullName: SEGMENT_METADATA['Belum Terdaftar'].fullName,
           description: SEGMENT_METADATA['Belum Terdaftar'].description,
           color: SEGMENT_METADATA['Belum Terdaftar'].color,
-          total: 12942,
-          percentage: 1.21,
-          monthly: { januari: 2392, februari: 1985, maret: 1199, april: 1426, mei: 1470, juni: 716, juli: 1419, agustus: 1200, september: 1135 }
+          total: 14229,
+          percentage: 1.20,
+          monthly: { januari: 2392, februari: 1985, maret: 1199, april: 1426, mei: 1470, juni: 716, juli: 1419, agustus: 1200, september: 1135, oktober: 1287 }
         }
       ],
       monthlyData: [
@@ -761,23 +886,24 @@ export async function fetchParticipantSegmentData(): Promise<ParticipantSegmentD
         { bulan: 'Juni', 'PBI APBN': 17886, 'PBI APBD': 11526, 'PBPU': 40449, 'PPU PN': 6812, 'PPU': 30225, 'BP': 2494, 'Belum Terdaftar': 716, total: 110108 },
         { bulan: 'Juli', 'PBI APBN': 14169, 'PBI APBD': 12215, 'PBPU': 39652, 'PPU PN': 6175, 'PPU': 27285, 'BP': 2076, 'Belum Terdaftar': 1419, total: 102991 },
         { bulan: 'Agustus', 'PBI APBN': 13377, 'PBI APBD': 11493, 'PBPU': 36308, 'PPU PN': 5671, 'PPU': 26933, 'BP': 2125, 'Belum Terdaftar': 1200, total: 97107 },
-        { bulan: 'September', 'PBI APBN': 13709, 'PBI APBD': 11950, 'PBPU': 38038, 'PPU PN': 5541, 'PPU': 27933, 'BP': 2215, 'Belum Terdaftar': 1135, total: 100521 }
+        { bulan: 'September', 'PBI APBN': 13709, 'PBI APBD': 11950, 'PBPU': 38038, 'PPU PN': 5541, 'PPU': 27933, 'BP': 2215, 'Belum Terdaftar': 1135, total: 100521 },
+        { bulan: 'Oktober', 'PBI APBN': 17252, 'PBI APBD': 15803, 'PBPU': 45908, 'PPU PN': 6668, 'PPU': 31533, 'BP': 2467, 'Belum Terdaftar': 1287, total: 120918 }
       ],
       regionalSegments: [
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH I', romanId: 'I', 'PBI APBN': 6080, 'PBI APBD': 5297, 'PBPU': 13386, 'PPU PN': 4137, 'PPU': 7861, 'BP': 948, 'Belum Terdaftar': 1124, total: 38833, percentage: 3.64 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH II', romanId: 'II', 'PBI APBN': 8401, 'PBI APBD': 6122, 'PBPU': 19367, 'PPU PN': 4237, 'PPU': 12618, 'BP': 841, 'Belum Terdaftar': 886, total: 52472, percentage: 4.92 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH III', romanId: 'III', 'PBI APBN': 14290, 'PBI APBD': 7584, 'PBPU': 18239, 'PPU PN': 5044, 'PPU': 9518, 'BP': 1097, 'Belum Terdaftar': 266, total: 56038, percentage: 5.26 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH IV', romanId: 'IV', 'PBI APBN': 29053, 'PBI APBD': 32345, 'PBPU': 82266, 'PPU PN': 12592, 'PPU': 75807, 'BP': 4088, 'Belum Terdaftar': 1816, total: 237967, percentage: 22.33 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH V', romanId: 'V', 'PBI APBN': 47459, 'PBI APBD': 31055, 'PBPU': 117284, 'PPU PN': 14499, 'PPU': 79681, 'BP': 4651, 'Belum Terdaftar': 902, total: 295531, percentage: 27.74 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VI', romanId: 'VI', 'PBI APBN': 33244, 'PBI APBD': 14088, 'PBPU': 71499, 'PPU PN': 12427, 'PPU': 39242, 'BP': 3389, 'Belum Terdaftar': 7426, total: 181315, percentage: 17.02 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VII', romanId: 'VII', 'PBI APBN': 22671, 'PBI APBD': 14774, 'PBPU': 38669, 'PPU PN': 6681, 'PPU': 25425, 'BP': 2213, 'Belum Terdaftar': 290, total: 110723, percentage: 10.39 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VIII', romanId: 'VIII', 'PBI APBN': 4150, 'PBI APBD': 4197, 'PBPU': 7293, 'PPU PN': 2364, 'PPU': 7317, 'BP': 366, 'Belum Terdaftar': 47, total: 25734, percentage: 2.42 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH IX', romanId: 'IX', 'PBI APBN': 4203, 'PBI APBD': 3262, 'PBPU': 8448, 'PPU PN': 3325, 'PPU': 4869, 'BP': 768, 'Belum Terdaftar': 57, total: 24932, percentage: 2.34 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH X', romanId: 'X', 'PBI APBN': 1578, 'PBI APBD': 1258, 'PBPU': 4323, 'PPU PN': 2044, 'PPU': 3053, 'BP': 249, 'Belum Terdaftar': 20, total: 12525, percentage: 1.18 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH XI', romanId: 'XI', 'PBI APBN': 2937, 'PBI APBD': 2427, 'PBPU': 9413, 'PPU PN': 2324, 'PPU': 7812, 'BP': 474, 'Belum Terdaftar': 92, total: 25479, percentage: 2.39 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH XII', romanId: 'XII', 'PBI APBN': 874, 'PBI APBD': 195, 'PBPU': 1088, 'PPU PN': 832, 'PPU': 816, 'BP': 90, 'Belum Terdaftar': 16, total: 3911, percentage: 0.37 }
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH I', romanId: 'I', 'PBI APBN': 6722, 'PBI APBD': 6006, 'PBPU': 14931, 'PPU PN': 4516, 'PPU': 8777, 'BP': 1102, 'Belum Terdaftar': 1131, total: 43185, percentage: 3.64 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH II', romanId: 'II', 'PBI APBN': 9225, 'PBI APBD': 7014, 'PBPU': 21784, 'PPU PN': 4695, 'PPU': 14180, 'BP': 986, 'Belum Terdaftar': 904, total: 58788, percentage: 4.96 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH III', romanId: 'III', 'PBI APBN': 15856, 'PBI APBD': 8528, 'PBPU': 20537, 'PPU PN': 5575, 'PPU': 10664, 'BP': 1255, 'Belum Terdaftar': 288, total: 62703, percentage: 5.29 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH IV', romanId: 'IV', 'PBI APBN': 31658, 'PBI APBD': 36448, 'PBPU': 91715, 'PPU PN': 13862, 'PPU': 84279, 'BP': 4586, 'Belum Terdaftar': 1882, total: 264430, percentage: 22.29 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH V', romanId: 'V', 'PBI APBN': 52495, 'PBI APBD': 35496, 'PBPU': 131318, 'PPU PN': 15856, 'PPU': 88722, 'BP': 5231, 'Belum Terdaftar': 998, total: 330116, percentage: 27.83 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VI', romanId: 'VI', 'PBI APBN': 36610, 'PBI APBD': 15553, 'PBPU': 79169, 'PPU PN': 13307, 'PPU': 43931, 'BP': 3755, 'Belum Terdaftar': 8463, total: 200788, percentage: 16.92 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VII', romanId: 'VII', 'PBI APBN': 24668, 'PBI APBD': 16544, 'PBPU': 43227, 'PPU PN': 7319, 'PPU': 28183, 'BP': 2506, 'Belum Terdaftar': 307, total: 122754, percentage: 10.35 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VIII', romanId: 'VIII', 'PBI APBN': 4367, 'PBI APBD': 4673, 'PBPU': 8202, 'PPU PN': 2580, 'PPU': 8219, 'BP': 400, 'Belum Terdaftar': 52, total: 28493, percentage: 2.40 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH IX', romanId: 'IX', 'PBI APBN': 4681, 'PBI APBD': 3728, 'PBPU': 9630, 'PPU PN': 3680, 'PPU': 5473, 'BP': 866, 'Belum Terdaftar': 64, total: 28122, percentage: 2.37 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH X', romanId: 'X', 'PBI APBN': 1755, 'PBI APBD': 1501, 'PBPU': 4866, 'PPU PN': 2284, 'PPU': 3454, 'BP': 297, 'Belum Terdaftar': 22, total: 14179, percentage: 1.20 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH XI', romanId: 'XI', 'PBI APBN': 3190, 'PBI APBD': 2690, 'PBPU': 10563, 'PPU PN': 2579, 'PPU': 8740, 'BP': 553, 'Belum Terdaftar': 101, total: 28416, percentage: 2.40 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH XII', romanId: 'XII', 'PBI APBN': 965, 'PBI APBD': 226, 'PBPU': 1241, 'PPU PN': 921, 'PPU': 930, 'BP': 104, 'Belum Terdaftar': 17, total: 4404, percentage: 0.37 }
       ],
-      grandTotal: 1065460
+      grandTotal: 1186378
     };
   }
 }
@@ -928,96 +1054,166 @@ export const DEFAULT_SATISFACTION_SURVEY_DATA: SatisfactionSurveyData = {
       persenKebutuhanVal: 87.05,
       totalSurvei: 6292,
     },
+    {
+      bulan: 'Oktober 2026',
+      kecepatanPuas: 6080,
+      kecepatanTidakPuas: 401,
+      persenKecepatan: '93,81%',
+      persenKecepatanVal: 93.81,
+      keramahanPuas: 6026,
+      keramahanTidakPuas: 455,
+      persenKeramahan: '92,98%',
+      persenKeramahanVal: 92.98,
+      kebutuhanPuas: 5605,
+      kebutuhanTidakPuas: 876,
+      persenKebutuhan: '86,48%',
+      persenKebutuhanVal: 86.48,
+      totalSurvei: 6481,
+    },
   ],
   summary: {
     bulan: 'Total/Rata-Rata',
-    kecepatanPuas: 60068,
-    kecepatanTidakPuas: 3586,
-    persenKecepatan: '94,37%',
-    persenKecepatanVal: 94.37,
-    keramahanPuas: 59608,
-    keramahanTidakPuas: 4046,
-    persenKeramahan: '93,64%',
-    persenKeramahanVal: 93.64,
-    kebutuhanPuas: 55748,
-    kebutuhanTidakPuas: 7906,
-    persenKebutuhan: '87,58%',
-    persenKebutuhanVal: 87.58,
-    totalSurvei: 63654,
+    kecepatanPuas: 66148,
+    kecepatanTidakPuas: 3987,
+    persenKecepatan: '94,32%',
+    persenKecepatanVal: 94.32,
+    keramahanPuas: 65634,
+    keramahanTidakPuas: 4501,
+    persenKeramahan: '93,58%',
+    persenKeramahanVal: 93.58,
+    kebutuhanPuas: 61353,
+    kebutuhanTidakPuas: 8782,
+    persenKebutuhan: '87,48%',
+    persenKebutuhanVal: 87.48,
+    totalSurvei: 70135,
   }
 };
 
+function parseSurveyRows(rawRows: string[][]): SatisfactionSurveyData | null {
+  const monthly: SatisfactionSurveyRow[] = [];
+  let summary: SatisfactionSurveyRow | null = null;
+
+  const parseNumber = (val: string) => parseInt((val || '0').replace(/[^0-9-]/g, ''), 10) || 0;
+  const parsePct = (val: string, puas: number, total: number) => {
+    const cleaned = (val || '').replace('%', '').replace(',', '.').trim();
+    const num = parseFloat(cleaned);
+    const finalVal = !isNaN(num) && num > 0 ? Number(num.toFixed(2)) : (total > 0 ? Number(((puas / total) * 100).toFixed(2)) : 0);
+    const formatted = finalVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+    return { val: finalVal, formatted };
+  };
+
+  for (const row of rawRows) {
+    if (!row || row.length < 11) continue;
+    const col0 = (row[0] || '').replace(/\s+/g, ' ').trim();
+    if (!col0 || col0.toLowerCase() === 'bulan') continue;
+
+    const kecepatanPuas = parseNumber(row[1]);
+    const kecepatanTidakPuas = parseNumber(row[2]);
+    const keramahanPuas = parseNumber(row[4]);
+    const keramahanTidakPuas = parseNumber(row[5]);
+    const kebutuhanPuas = parseNumber(row[7]);
+    const kebutuhanTidakPuas = parseNumber(row[8]);
+    const totalSurvei = parseNumber(row[10]) || (kecepatanPuas + kecepatanTidakPuas);
+
+    if (totalSurvei === 0 && kecepatanPuas === 0) continue;
+
+    const kecPct = parsePct(row[3], kecepatanPuas, totalSurvei);
+    const kerPct = parsePct(row[6], keramahanPuas, totalSurvei);
+    const kebPct = parsePct(row[9], kebutuhanPuas, totalSurvei);
+
+    const item: SatisfactionSurveyRow = {
+      bulan: col0,
+      kecepatanPuas,
+      kecepatanTidakPuas,
+      persenKecepatan: kecPct.formatted,
+      persenKecepatanVal: kecPct.val,
+      keramahanPuas,
+      keramahanTidakPuas,
+      persenKeramahan: kerPct.formatted,
+      persenKeramahanVal: kerPct.val,
+      kebutuhanPuas,
+      kebutuhanTidakPuas,
+      persenKebutuhan: kebPct.formatted,
+      persenKebutuhanVal: kebPct.val,
+      totalSurvei,
+    };
+
+    if (col0.toLowerCase().includes('total') || col0.toLowerCase().includes('rata')) {
+      summary = item;
+    } else {
+      monthly.push(item);
+    }
+  }
+
+  if (monthly.length === 0) {
+    return null;
+  }
+
+  if (!summary) {
+    const kecepatanPuas = monthly.reduce((acc, r) => acc + r.kecepatanPuas, 0);
+    const kecepatanTidakPuas = monthly.reduce((acc, r) => acc + r.kecepatanTidakPuas, 0);
+    const keramahanPuas = monthly.reduce((acc, r) => acc + r.keramahanPuas, 0);
+    const keramahanTidakPuas = monthly.reduce((acc, r) => acc + r.keramahanTidakPuas, 0);
+    const kebutuhanPuas = monthly.reduce((acc, r) => acc + r.kebutuhanPuas, 0);
+    const kebutuhanTidakPuas = monthly.reduce((acc, r) => acc + r.kebutuhanTidakPuas, 0);
+    const totalSurvei = monthly.reduce((acc, r) => acc + r.totalSurvei, 0);
+    const kecPct = parsePct('', kecepatanPuas, totalSurvei);
+    const kerPct = parsePct('', keramahanPuas, totalSurvei);
+    const kebPct = parsePct('', kebutuhanPuas, totalSurvei);
+
+    summary = {
+      bulan: 'Total/Rata-Rata',
+      kecepatanPuas,
+      kecepatanTidakPuas,
+      persenKecepatan: kecPct.formatted,
+      persenKecepatanVal: kecPct.val,
+      keramahanPuas,
+      keramahanTidakPuas,
+      persenKeramahan: kerPct.formatted,
+      persenKeramahanVal: kerPct.val,
+      kebutuhanPuas,
+      kebutuhanTidakPuas,
+      persenKebutuhan: kebPct.formatted,
+      persenKebutuhanVal: kebPct.val,
+      totalSurvei,
+    };
+  }
+
+  return {
+    monthly,
+    summary,
+  };
+}
+
 export async function fetchSatisfactionSurveyData(): Promise<SatisfactionSurveyData> {
   try {
-    const res = await fetch(CSV_URL_SURVEY);
+    const res = await fetch(`${GVIZ_URL_SURVEY}&_cb=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const text = await res.text();
+      const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?/s);
+      if (match && match[1]) {
+        const json = JSON.parse(match[1]);
+        const rows = json.table?.rows || [];
+        const rawRows: string[][] = rows.map((r: any) => {
+          const c = r.c || [];
+          return Array.from({ length: 11 }, (_, idx) => getCellStr(c[idx]));
+        });
+        const parsedGviz = parseSurveyRows(rawRows);
+        if (parsedGviz) return parsedGviz;
+      }
+    }
+  } catch (err) {
+    console.warn('GViz survei kepuasan fetch failed, trying CSV fallback:', err);
+  }
+
+  try {
+    const res = await fetch(`${CSV_URL_SURVEY}&_cb=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return DEFAULT_SATISFACTION_SURVEY_DATA;
 
     const csvText = await res.text();
     const parsed = Papa.parse<string[]>(csvText, { skipEmptyLines: true });
-
-    const monthly: SatisfactionSurveyRow[] = [];
-    let summary: SatisfactionSurveyRow | null = null;
-
-    const parseNumber = (val: string) => parseInt((val || '0').replace(/[^0-9-]/g, ''), 10) || 0;
-    const parsePct = (val: string, puas: number, total: number) => {
-      const cleaned = (val || '').replace('%', '').replace(',', '.').trim();
-      const num = parseFloat(cleaned);
-      const finalVal = !isNaN(num) && num > 0 ? Number(num.toFixed(2)) : (total > 0 ? Number(((puas / total) * 100).toFixed(2)) : 0);
-      const formatted = finalVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-      return { val: finalVal, formatted };
-    };
-
-    for (const row of parsed.data) {
-      if (!row || row.length < 11) continue;
-      const col0 = (row[0] || '').trim();
-      if (!col0 || col0.toLowerCase() === 'bulan') continue;
-
-      const kecepatanPuas = parseNumber(row[1]);
-      const kecepatanTidakPuas = parseNumber(row[2]);
-      const keramahanPuas = parseNumber(row[4]);
-      const keramahanTidakPuas = parseNumber(row[5]);
-      const kebutuhanPuas = parseNumber(row[7]);
-      const kebutuhanTidakPuas = parseNumber(row[8]);
-      const totalSurvei = parseNumber(row[10]) || (kecepatanPuas + kecepatanTidakPuas);
-
-      if (totalSurvei === 0 && kecepatanPuas === 0) continue;
-
-      const kecPct = parsePct(row[3], kecepatanPuas, totalSurvei);
-      const kerPct = parsePct(row[6], keramahanPuas, totalSurvei);
-      const kebPct = parsePct(row[9], kebutuhanPuas, totalSurvei);
-
-      const item: SatisfactionSurveyRow = {
-        bulan: col0,
-        kecepatanPuas,
-        kecepatanTidakPuas,
-        persenKecepatan: kecPct.formatted,
-        persenKecepatanVal: kecPct.val,
-        keramahanPuas,
-        keramahanTidakPuas,
-        persenKeramahan: kerPct.formatted,
-        persenKeramahanVal: kerPct.val,
-        kebutuhanPuas,
-        kebutuhanTidakPuas,
-        persenKebutuhan: kebPct.formatted,
-        persenKebutuhanVal: kebPct.val,
-        totalSurvei,
-      };
-
-      if (col0.toLowerCase().includes('total') || col0.toLowerCase().includes('rata')) {
-        summary = item;
-      } else {
-        monthly.push(item);
-      }
-    }
-
-    if (monthly.length === 0) {
-      return DEFAULT_SATISFACTION_SURVEY_DATA;
-    }
-
-    return {
-      monthly,
-      summary: summary || DEFAULT_SATISFACTION_SURVEY_DATA.summary,
-    };
+    const parsedCsv = parseSurveyRows(parsed.data);
+    return parsedCsv || DEFAULT_SATISFACTION_SURVEY_DATA;
   } catch (error) {
     console.warn("Could not fetch satisfaction survey data from Google Sheets, using fallback:", error);
     return DEFAULT_SATISFACTION_SURVEY_DATA;

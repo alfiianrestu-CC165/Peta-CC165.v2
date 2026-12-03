@@ -49,7 +49,7 @@ export function Dashboard({ user, onLogout }: DashboardProps = {}) {
     regions: [],
     branches: [],
     provinces: [],
-    totals: { januari: 0, februari: 0, maret: 0, april: 0, mei: 0, juni: 0, juli: 0, agustus: 0, september: 0, total: 0 }
+    totals: { januari: 0, februari: 0, maret: 0, april: 0, mei: 0, juni: 0, juli: 0, agustus: 0, september: 0, oktober: 0, total: 0 }
   });
   const [segmentData, setSegmentData] = useState<ParticipantSegmentData>({
     segments: [],

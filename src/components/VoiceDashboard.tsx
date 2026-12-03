@@ -139,6 +139,13 @@ export function VoiceDashboard({
     return chartData.reduce((acc, curr) => acc + (curr.tuntas || 0), 0);
   }, [summaryRow, isFiltered, chartData]);
 
+  const totalTidakTerjawab = useMemo(() => {
+    if (!isFiltered && summaryRow && typeof summaryRow.panggilanTidakTerjawab === 'number') {
+      return summaryRow.panggilanTidakTerjawab;
+    }
+    return chartData.reduce((acc, curr) => acc + (curr.panggilanTidakTerjawab || 0), 0);
+  }, [summaryRow, isFiltered, chartData]);
+
   // Data Tidak Terselesaikan pada Layanan CC 165
   const disposisiInfo = useMemo(() => {
     if (!isFiltered && summaryRow) {
@@ -271,7 +278,16 @@ export function VoiceDashboard({
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         }) + '%'
-      : '91,86%';
+      : '91,79%';
+
+    const minMonthlyAvg = surveyData?.monthly?.length
+      ? Math.min(
+          ...surveyData.monthly.map(
+            (m) => ((m.persenKecepatanVal || 0) + (m.persenKeramahanVal || 0) + (m.persenKebutuhanVal || 0)) / 3
+          )
+        )
+      : 90.47;
+    const minSurveyFloorPct = `${Math.floor(minMonthlyAvg)}%`;
 
     return {
       monthCount,
@@ -287,6 +303,7 @@ export function VoiceDashboard({
       secondComp,
       mobileJknCompPct,
       avgSurveyPct,
+      minSurveyFloorPct,
     };
   }, [chartData, totalMasuk, summaryRow, categoryData, surveyData]);
 
@@ -896,8 +913,11 @@ export function VoiceDashboard({
                 <span>
                   <strong>Trafik Panggilan:</strong> Total{' '}
                   <strong className="text-slate-900">{new Intl.NumberFormat('id-ID').format(totalMasuk)}</strong> panggilan masuk (rata-rata{' '}
-                  <strong>{new Intl.NumberFormat('id-ID').format(insightMetrics.avgMonthlyCalls)}/bln</strong>); tertinggi di{' '}
-                  <strong>{insightMetrics.peakMonth.bulan}</strong> ({new Intl.NumberFormat('id-ID').format(insightMetrics.peakMonth.panggilanMasuk)}).
+                  <strong>{new Intl.NumberFormat('id-ID').format(insightMetrics.avgMonthlyCalls)}/bln</strong>), dengan{' '}
+                  <strong>{new Intl.NumberFormat('id-ID').format(totalDijawab)}</strong> terjawab &amp;{' '}
+                  <strong>{new Intl.NumberFormat('id-ID').format(totalTidakTerjawab)}</strong> tidak terjawab; puncak di{' '}
+                  <strong>{insightMetrics.peakMonth.bulan}</strong> ({new Intl.NumberFormat('id-ID').format(insightMetrics.peakMonth.panggilanMasuk)}) dan terendah di{' '}
+                  <strong>{insightMetrics.lowestMonth.bulan}</strong> ({new Intl.NumberFormat('id-ID').format(insightMetrics.lowestMonth.panggilanMasuk)}).
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -911,13 +931,13 @@ export function VoiceDashboard({
               <li className="flex items-start gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
                 <span>
-                  <strong>Permintaan &amp; Pengaduan:</strong> Permintaan tertinggi adalah <em>{insightMetrics.topReq.topik}</em> (<strong>{insightMetrics.topReq.persen}</strong>), sedangkan pengaduan didominasi kendala <em>Mobile JKN</em> (<strong>{insightMetrics.mobileJknCompPct}</strong>).
+                  <strong>Permintaan, Pengaduan &amp; Lainnya:</strong> Permintaan (<strong>{reqPctFormatted}%</strong>) didominasi <em>{insightMetrics.topReq.topik}</em> (<strong>{insightMetrics.topReq.persen}</strong>), pengaduan (<strong>{compPctFormatted}%</strong>) didominasi kendala <em>Mobile JKN</em> (<strong>{insightMetrics.mobileJknCompPct}</strong>), dan kategori lainnya (salah sambung/OOT) sebesar <strong>{otherPctFormatted}%</strong> ({new Intl.NumberFormat('id-ID').format(categoryStackedData.other ?? 0)} interaksi).
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
                 <span>
-                  <strong>Evaluasi Kepuasan:</strong> Kecepatan (<strong>{surveyData.summary.persenKecepatan}</strong>) &amp; Keramahan (<strong>{surveyData.summary.persenKeramahan}</strong>) sangat tinggi; ruang peningkatan pada Memenuhi Kebutuhan (<strong>{surveyData.summary.persenKebutuhan}</strong>).
+                  <strong>Evaluasi Kepuasan ({new Intl.NumberFormat('id-ID').format(surveyData.summary.totalSurvei)} Responden):</strong> Kecepatan (<strong>{surveyData.summary.persenKecepatan}</strong>) &amp; Keramahan (<strong>{surveyData.summary.persenKeramahan}</strong>) sangat tinggi; ruang peningkatan utama pada Memenuhi Kebutuhan (<strong>{surveyData.summary.persenKebutuhan}</strong>).
                 </span>
               </li>
             </ul>
@@ -949,13 +969,13 @@ export function VoiceDashboard({
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Rata-Rata Kepuasan ({insightMetrics.avgSurveyPct}):</strong> Performa kepuasan layanan konsisten berada di atas <strong>91%</strong> sepanjang {periodInfo.short}.
+                  <strong>Rata-Rata Kepuasan ({insightMetrics.avgSurveyPct}):</strong> Performa rata-rata 3 dimensi kepuasan konsisten terjaga di atas <strong>{insightMetrics.minSurveyFloorPct}</strong> setiap bulan dari <strong>{new Intl.NumberFormat('id-ID').format(surveyData.summary.totalSurvei)} responden</strong> sepanjang {periodInfo.short}.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Tindak Lanjut Utama:</strong> Penguatan fitur mandiri di Mobile JKN/PANDAWA (perbaikan data &amp; update No HP) serta stabilitas teknis aplikasi.
+                  <strong>Tindak Lanjut Utama:</strong> Penguatan fitur mandiri di Mobile JKN/PANDAWA (perbaikan data &amp; update No HP), stabilitas teknis aplikasi, serta edukasi kanal resmi untuk menekan panggilan kategori lainnya (<strong>{otherPctFormatted}%</strong>).
                 </span>
               </li>
             </ul>

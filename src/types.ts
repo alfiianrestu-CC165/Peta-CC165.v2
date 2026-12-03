@@ -50,6 +50,7 @@ export interface BranchOfficeData {
   juli: number;
   agustus: number;
   september: number;
+  oktober: number;
   total: number;
 }
 
@@ -67,6 +68,7 @@ export interface RegionalSummaryItem {
   juli: number;
   agustus: number;
   september: number;
+  oktober: number;
   total: number;
   percentage: number;
   branches: BranchOfficeData[];
@@ -86,6 +88,7 @@ export interface RegionalData {
     juli: number;
     agustus: number;
     september: number;
+    oktober: number;
     total: number;
   };
 }
@@ -108,6 +111,7 @@ export interface SegmentItem {
     juli: number;
     agustus: number;
     september: number;
+    oktober: number;
   };
 }
 

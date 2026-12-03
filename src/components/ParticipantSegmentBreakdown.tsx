@@ -80,6 +80,22 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
     }));
   }, [monthlyData]);
 
+  const segmentPeriodLabel = useMemo(() => {
+    if (monthlyData.length === 0) return 'Januari – Oktober 2026';
+    const first = monthlyData[0].bulan.trim();
+    const last = monthlyData[monthlyData.length - 1].bulan.trim();
+    return first === last ? `${first} 2026` : `${first} – ${last} 2026`;
+  }, [monthlyData]);
+
+  const peakMonthsSummary = useMemo(() => {
+    if (monthlyData.length === 0) return 'Januari (160.249) & Februari (158.425)';
+    const sorted = [...monthlyData].sort((a, b) => b.total - a.total);
+    return sorted
+      .slice(0, 2)
+      .map(m => `${m.bulan} (${new Intl.NumberFormat('id-ID').format(m.total)})`)
+      .join(' & ');
+  }, [monthlyData]);
+
   // Valid 12 Kedeputian Wilayah (exclude generic header rows like "KEDEPUTIAN WILAYAH")
   const validRegionalSegments = useMemo(() => {
     return regionalSegments.filter(r => {
@@ -127,7 +143,7 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Rincian interaksi peserta berdasarkan jenis kepesertaan JKN (Januari – September 2026)
+                Rincian interaksi peserta berdasarkan jenis kepesertaan JKN ({segmentPeriodLabel})
               </p>
             </div>
           </div>
@@ -288,7 +304,7 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
                             </span>
                           </div>
                           <span className="text-[10px] text-slate-400 block mt-0.5">
-                            rata-rata {(seg.total / (monthlyData.length || 9)).toLocaleString('id-ID', { maximumFractionDigits: 0 })} / bln
+                            rata-rata {(seg.total / (monthlyData.length || 10)).toLocaleString('id-ID', { maximumFractionDigits: 0 })} / bln
                           </span>
                         </div>
                       </div>
@@ -413,13 +429,13 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
                       <p className="text-xs text-blue-800 mt-1 leading-relaxed">
                         Segmen <strong>PBPU (Peserta Mandiri)</strong> menjadi kelompok pemanfaat terbanyak dengan{' '}
                         <strong>
-                          {new Intl.NumberFormat('id-ID').format(segments.find(s => s.segmentName === 'PBPU')?.total || 391275)} pemanfaatan ({((segments.find(s => s.segmentName === 'PBPU')?.percentage || 36.7)).toFixed(1)}%)
+                          {new Intl.NumberFormat('id-ID').format(segments.find(s => s.segmentName === 'PBPU')?.total || 437183)} pemanfaatan ({((segments.find(s => s.segmentName === 'PBPU')?.percentage || 36.85)).toFixed(1)}%)
                         </strong>, diikuti oleh <strong>PPU (Pekerja Swasta/BUMN)</strong> sebesar{' '}
                         <strong>
-                          {new Intl.NumberFormat('id-ID').format(segments.find(s => s.segmentName === 'PPU')?.total || 274019)} pemanfaatan ({((segments.find(s => s.segmentName === 'PPU')?.percentage || 25.7)).toFixed(1)}%)
+                          {new Intl.NumberFormat('id-ID').format(segments.find(s => s.segmentName === 'PPU')?.total || 305552)} pemanfaatan ({((segments.find(s => s.segmentName === 'PPU')?.percentage || 25.75)).toFixed(1)}%)
                         </strong>. Bersama-sama, kedua kelompok pekerja ini menyumbang lebih dari{' '}
                         <strong>
-                          {(((segments.find(s => s.segmentName === 'PBPU')?.percentage || 36.7) + (segments.find(s => s.segmentName === 'PPU')?.percentage || 25.7))).toFixed(1)}%
+                          {(((segments.find(s => s.segmentName === 'PBPU')?.percentage || 36.85) + (segments.find(s => s.segmentName === 'PPU')?.percentage || 25.75))).toFixed(1)}%
                         </strong> dari total seluruh panggilan ke CC 165.
                       </p>
                     </div>
@@ -435,17 +451,17 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 className="text-sm font-bold text-slate-800">Tren Pemanfaatan Segmen per Bulan (Januari – September 2026)</h4>
+                <h4 className="text-sm font-bold text-slate-800">Tren Pemanfaatan Segmen per Bulan ({segmentPeriodLabel})</h4>
                 <p className="text-xs text-slate-500">Visualisasi komposisi pemanfaatan 7 segmen peserta per bulan dalam bentuk Stacked Bar Chart</p>
               </div>
               <div className="flex items-center gap-2">
                 <div className="text-xs text-slate-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
-                  Puncak Pemanfaatan: <strong className="text-blue-700 font-bold">Januari (160.249) & Februari (158.425)</strong>
+                  Puncak Pemanfaatan: <strong className="text-blue-700 font-bold">{peakMonthsSummary}</strong>
                 </div>
               </div>
             </div>
 
-            <div className="w-full h-[400px] bg-slate-50/60 p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <div className="w-full h-[430px] bg-slate-50/60 p-4 rounded-xl border border-slate-200 shadow-2xs">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart 
                   layout="vertical"
@@ -509,7 +525,7 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
               <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800">Tabel Data Pemanfaatan per Bulan</span>
-                <span className="text-[11px] text-slate-500 font-medium">Januari – September 2026</span>
+                <span className="text-[11px] text-slate-500 font-medium">{segmentPeriodLabel}</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">

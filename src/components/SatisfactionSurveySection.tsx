@@ -40,6 +40,19 @@ export function SatisfactionSurveySection({ surveyData, loading }: SatisfactionS
     }));
   }, [monthly]);
 
+  const surveyPeriodLabel = useMemo(() => {
+    if (monthly.length === 0) return 'Januari – Oktober 2026';
+    const first = monthly[0].bulan.trim();
+    const last = monthly[monthly.length - 1].bulan.trim();
+    if (first === last) return first;
+    const firstMatch = first.match(/^(.+?)\s+(\d{4})$/);
+    const lastMatch = last.match(/^(.+?)\s+(\d{4})$/);
+    if (firstMatch && lastMatch && firstMatch[2] === lastMatch[2]) {
+      return `${firstMatch[1]} – ${lastMatch[1]} ${lastMatch[2]}`;
+    }
+    return `${first} – ${last}`;
+  }, [monthly]);
+
   const dimensions = [
     {
       key: 'kecepatan' as const,
@@ -119,7 +132,7 @@ export function SatisfactionSurveySection({ surveyData, loading }: SatisfactionS
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Evaluasi kepuasan layanan per bulan berdasarkan dimensi <strong>Kecepatan</strong>, <strong>Keramahan</strong>, dan <strong>Memenuhi Kebutuhan</strong> (Januari – September 2026)
+            Evaluasi kepuasan layanan per bulan berdasarkan dimensi <strong>Kecepatan</strong>, <strong>Keramahan</strong>, dan <strong>Memenuhi Kebutuhan</strong> ({surveyPeriodLabel})
           </p>
         </div>
 
@@ -240,7 +253,7 @@ export function SatisfactionSurveySection({ surveyData, loading }: SatisfactionS
                 <TrendingUp size={16} className="text-blue-600" />
                 <span>
                   {chartMode === 'percentage'
-                    ? 'Tren Persentase Kepuasan Layanan per Bulan (Januari – September 2026)'
+                    ? `Tren Persentase Kepuasan Layanan per Bulan (${surveyPeriodLabel})`
                     : 'Distribusi Responden Puas per Bulan Berdasarkan Dimensi Penilaian'}
                 </span>
               </h4>

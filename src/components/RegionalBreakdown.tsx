@@ -91,7 +91,7 @@ export function RegionalBreakdown({ regionalData, loading }: RegionalBreakdownPr
 
   // Monthly aggregated trend data
   const monthlyTrendData = useMemo(() => {
-    return [
+    const base = [
       { bulan: 'Januari', pemanfaatan: totals.januari },
       { bulan: 'Februari', pemanfaatan: totals.februari },
       { bulan: 'Maret', pemanfaatan: totals.maret },
@@ -102,6 +102,10 @@ export function RegionalBreakdown({ regionalData, loading }: RegionalBreakdownPr
       { bulan: 'Agustus', pemanfaatan: totals.agustus },
       { bulan: 'September', pemanfaatan: totals.september },
     ];
+    if (totals.oktober > 0) {
+      base.push({ bulan: 'Oktober', pemanfaatan: totals.oktober });
+    }
+    return base;
   }, [totals]);
 
   // Filtered branches
@@ -153,7 +157,7 @@ export function RegionalBreakdown({ regionalData, loading }: RegionalBreakdownPr
   };
 
   const exportToCsv = () => {
-    const headers = ['No', 'Kantor Cabang', 'Kedeputian Wilayah', 'Provinsi', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Total'];
+    const headers = ['No', 'Kantor Cabang', 'Kedeputian Wilayah', 'Provinsi', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'Total'];
     const rows = filteredBranches.map((b, i) => [
       i + 1,
       `"${b.kantorCabang}"`,
@@ -168,6 +172,7 @@ export function RegionalBreakdown({ regionalData, loading }: RegionalBreakdownPr
       b.juli,
       b.agustus,
       b.september,
+      b.oktober,
       b.total
     ]);
     const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
@@ -202,7 +207,7 @@ export function RegionalBreakdown({ regionalData, loading }: RegionalBreakdownPr
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">
             <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-            Periode Januari s.d. September 2026
+            {totals.oktober > 0 ? 'Periode Januari s.d. Oktober 2026' : 'Periode Januari s.d. September 2026'}
           </div>
         </div>
 
@@ -709,6 +714,7 @@ export function RegionalBreakdown({ regionalData, loading }: RegionalBreakdownPr
                 <th className="py-2.5 px-2.5 text-right font-medium text-slate-600">Jul</th>
                 <th className="py-2.5 px-2.5 text-right font-medium text-slate-600">Agu</th>
                 <th className="py-2.5 px-2.5 text-right font-medium text-slate-600">Sep</th>
+                <th className="py-2.5 px-2.5 text-right font-medium text-slate-600">Okt</th>
                 <th 
                   className="py-2.5 px-3 text-right cursor-pointer hover:bg-slate-200/60 transition-colors font-bold text-slate-900 bg-blue-50/50"
                   onClick={() => handleSort('total')}
@@ -723,7 +729,7 @@ export function RegionalBreakdown({ regionalData, loading }: RegionalBreakdownPr
             <tbody className="divide-y divide-slate-100">
               {paginatedBranches.length === 0 ? (
                 <tr>
-                  <td colSpan={14} className="py-8 text-center text-slate-400 text-xs">
+                  <td colSpan={15} className="py-8 text-center text-slate-400 text-xs">
                     Tidak ada data Kantor Cabang yang cocok dengan kriteria filter.
                   </td>
                 </tr>
@@ -775,6 +781,9 @@ export function RegionalBreakdown({ regionalData, loading }: RegionalBreakdownPr
                       </td>
                       <td className="py-2 px-2.5 text-right font-mono text-slate-600">
                         {new Intl.NumberFormat('id-ID').format(b.september)}
+                      </td>
+                      <td className="py-2 px-2.5 text-right font-mono text-slate-600">
+                        {new Intl.NumberFormat('id-ID').format(b.oktober)}
                       </td>
                       <td className="py-2 px-3 text-right font-bold font-mono text-blue-700 bg-blue-50/30">
                         {new Intl.NumberFormat('id-ID').format(b.total)}
