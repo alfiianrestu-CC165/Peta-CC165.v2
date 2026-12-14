@@ -30,7 +30,7 @@ export const GVIZ_URL_SEGMENT = `https://docs.google.com/spreadsheets/d/${SHEET_
 export const GVIZ_URL_SURVEY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('survei kepuasan')}&headers=0`;
 export const CSV_URL_SURVEY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('survei kepuasan')}&range=A1:K30&headers=0`;
 export const GVIZ_URL_SOCIAL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Data%20Pemanfaatan%20Media%20Sosial`;
-export const GVIZ_URL_SOCIAL_TOPICS = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Topik%20medsos`;
+export const GVIZ_URL_SOCIAL_TOPICS = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Topik medsos')}&headers=0`;
 
 // Fallback data matching sheet "traffic call"
 export const DEFAULT_TRAFFIC_CALL_DATA: DataRow[] = [
@@ -1374,61 +1374,95 @@ export const DEFAULT_SOCIAL_MEDIA_DATA: SocialMediaData = {
       vikaStatusKepesertaan: 22047,
       vikaTagihanIuran: 5617,
       vikaTotal: 27664
+    },
+    {
+      bulan: "Oktober 2026",
+      facebook: 5880,
+      instagram: 27667,
+      x: 1608,
+      tiktok: 1702,
+      threads: 705,
+      email: 346,
+      youtube: 58,
+      whatsapp: 2569,
+      jumlah: 40535,
+      responTime: "0:04:57",
+      responTimeSeconds: 297,
+      vikaStatusKepesertaan: 32826,
+      vikaTagihanIuran: 8155,
+      vikaTotal: 40981
+    },
+    {
+      bulan: "November 2026",
+      facebook: 5268,
+      instagram: 26951,
+      x: 1832,
+      tiktok: 1788,
+      threads: 915,
+      email: 308,
+      youtube: 44,
+      whatsapp: 1931,
+      jumlah: 39037,
+      responTime: "0:04:16",
+      responTimeSeconds: 256,
+      vikaStatusKepesertaan: 30829,
+      vikaTagihanIuran: 7647,
+      vikaTotal: 38476
     }
   ],
   totals: {
-    facebook: 43114,
-    instagram: 260959,
-    x: 17958,
-    tiktok: 13380,
-    threads: 1825,
-    email: 2785,
-    youtube: 763,
-    whatsapp: 18607,
-    jumlah: 359391,
-    avgResponTime: "0:06:35",
-    avgResponTimeSeconds: 395,
-    vikaStatusKepesertaan: 273358,
-    vikaTagihanIuran: 63813,
-    vikaTotal: 337171,
-    grandTotalDigital: 696562
+    facebook: 54262,
+    instagram: 315577,
+    x: 21398,
+    tiktok: 16870,
+    threads: 3445,
+    email: 3439,
+    youtube: 865,
+    whatsapp: 23107,
+    jumlah: 438963,
+    avgResponTime: "0:06:13",
+    avgResponTimeSeconds: 373,
+    vikaStatusKepesertaan: 337013,
+    vikaTagihanIuran: 79615,
+    vikaTotal: 416628,
+    grandTotalDigital: 855591
   },
   percentages: {
-    instagram: "72.61%",
-    facebook: "12.00%",
-    whatsapp: "5.18%",
-    x: "5.00%",
-    tiktok: "3.72%",
-    email: "0.77%",
-    threads: "0.51%",
-    youtube: "0.21%",
-    vikaStatusKepesertaan: "81.07%",
-    vikaTagihanIuran: "18.93%"
+    instagram: "71.89%",
+    facebook: "12.36%",
+    whatsapp: "5.26%",
+    x: "4.87%",
+    tiktok: "3.84%",
+    email: "0.78%",
+    threads: "0.78%",
+    youtube: "0.20%",
+    vikaStatusKepesertaan: "80.89%",
+    vikaTagihanIuran: "19.11%"
   },
   channelSummary: [
-    { name: 'Instagram', key: 'instagram', count: 260959, pct: '72.61%', pctVal: 72.61, color: '#e1306c' },
-    { name: 'Facebook', key: 'facebook', count: 43114, pct: '12.00%', pctVal: 12.00, color: '#1877f2' },
-    { name: 'WhatsApp', key: 'whatsapp', count: 18607, pct: '5.18%', pctVal: 5.18, color: '#25d366' },
-    { name: 'X (Twitter)', key: 'x', count: 17958, pct: '5.00%', pctVal: 5.00, color: '#0f172a' },
-    { name: 'TikTok', key: 'tiktok', count: 13380, pct: '3.72%', pctVal: 3.72, color: '#000000' },
-    { name: 'Email', key: 'email', count: 2785, pct: '0.77%', pctVal: 0.77, color: '#ea4335' },
-    { name: 'Threads', key: 'threads', count: 1825, pct: '0.51%', pctVal: 0.51, color: '#6366f1' },
-    { name: 'YouTube', key: 'youtube', count: 763, pct: '0.21%', pctVal: 0.21, color: '#ff0000' }
+    { name: 'Instagram', key: 'instagram', count: 315577, pct: '71.89%', pctVal: 71.89, color: '#e1306c' },
+    { name: 'Facebook', key: 'facebook', count: 54262, pct: '12.36%', pctVal: 12.36, color: '#1877f2' },
+    { name: 'WhatsApp', key: 'whatsapp', count: 23107, pct: '5.26%', pctVal: 5.26, color: '#25d366' },
+    { name: 'X (Twitter)', key: 'x', count: 21398, pct: '4.87%', pctVal: 4.87, color: '#0f172a' },
+    { name: 'TikTok', key: 'tiktok', count: 16870, pct: '3.84%', pctVal: 3.84, color: '#000000' },
+    { name: 'Threads', key: 'threads', count: 3445, pct: '0.78%', pctVal: 0.78, color: '#6366f1' },
+    { name: 'Email', key: 'email', count: 3439, pct: '0.78%', pctVal: 0.78, color: '#ea4335' },
+    { name: 'YouTube', key: 'youtube', count: 865, pct: '0.20%', pctVal: 0.20, color: '#ff0000' }
   ],
   topics: {
     informasi: [
-      { rank: 1, topik: 'Kanal Layanan', jumlah: 39014, formattedJumlah: '39.014', persen: '16,05%', persenVal: 16.05 },
-      { rank: 2, topik: 'Status Kepesertaan', jumlah: 31139, formattedJumlah: '31.139', persen: '12,81%', persenVal: 12.81 },
-      { rank: 3, topik: 'Prosedur Perubahan Segmen Kepesertaan', jumlah: 23394, formattedJumlah: '23.394', persen: '9,63%', persenVal: 9.63 },
-      { rank: 4, topik: 'Tata Cara Pembayaran Iuran', jumlah: 16249, formattedJumlah: '16.249', persen: '6,69%', persenVal: 6.69 },
-      { rank: 5, topik: 'Perbaikan data identitas peserta (NIK, nama, tanggal lahir, jenis kelamin dan alamat)', jumlah: 14178, formattedJumlah: '14.178', persen: '5,83%', persenVal: 5.83 }
+      { rank: 1, topik: 'Kanal Layanan', jumlah: 46507, formattedJumlah: '46.507', persen: '15,66%', persenVal: 15.66 },
+      { rank: 2, topik: 'Status Kepesertaan', jumlah: 39839, formattedJumlah: '39.839', persen: '13,42%', persenVal: 13.42 },
+      { rank: 3, topik: 'Prosedur Perubahan Segmen Kepesertaan', jumlah: 28337, formattedJumlah: '28.337', persen: '9,54%', persenVal: 9.54 },
+      { rank: 4, topik: 'Tata Cara Pembayaran Iuran', jumlah: 19646, formattedJumlah: '19.646', persen: '6,62%', persenVal: 6.62 },
+      { rank: 5, topik: 'Cek Tagihan/Pembayaran', jumlah: 17193, formattedJumlah: '17.193', persen: '5,79%', persenVal: 5.79 }
     ],
     pengaduan: [
-      { rank: 1, topik: 'Aplikasi Mobile JKN sulit diakses (registrasi)', jumlah: 2249, formattedJumlah: '2.249', persen: '40,62%', persenVal: 40.62 },
-      { rank: 2, topik: 'Non-aktif karena Iuran dengan status pembayaran lunas', jumlah: 406, formattedJumlah: '406', persen: '7,33%', persenVal: 7.33 },
-      { rank: 3, topik: 'Gangguan antrean melalui aplikasi mobile JKN', jumlah: 392, formattedJumlah: '392', persen: '7,08%', persenVal: 7.08 },
-      { rank: 4, topik: 'Data pembayaran iuran belum masuk FTP', jumlah: 245, formattedJumlah: '245', persen: '4,42%', persenVal: 4.42 },
-      { rank: 5, topik: 'Obat tidak tersedia dan pasien diminta mencari obat sendiri', jumlah: 241, formattedJumlah: '241', persen: '4,35%', persenVal: 4.35 }
+      { rank: 1, topik: 'Aplikasi Mobile JKN sulit diakses (registrasi)', jumlah: 3265, formattedJumlah: '3.265', persen: '44,85%', persenVal: 44.85 },
+      { rank: 2, topik: 'Gangguan antrean melalui aplikasi mobile JKN', jumlah: 471, formattedJumlah: '471', persen: '6,47%', persenVal: 6.47 },
+      { rank: 3, topik: 'Non-aktif karena Iuran dengan status pembayaran lunas', jumlah: 461, formattedJumlah: '461', persen: '6,33%', persenVal: 6.33 },
+      { rank: 4, topik: 'Tidak mendapatkan respon pandawa sama sekali', jumlah: 365, formattedJumlah: '365', persen: '5,01%', persenVal: 5.01 },
+      { rank: 5, topik: 'Obat tidak tersedia dan pasien diminta mencari obat sendiri', jumlah: 310, formattedJumlah: '310', persen: '4,26%', persenVal: 4.26 }
     ]
   }
 };
@@ -1437,10 +1471,10 @@ export const DEFAULT_SOCIAL_MEDIA_TOPICS: SocialMediaTopicsData = DEFAULT_SOCIAL
 
 export async function fetchSocialMediaTopics(): Promise<SocialMediaTopicsData> {
   try {
-    const response = await fetch(GVIZ_URL_SOCIAL_TOPICS);
+    const response = await fetch(`${GVIZ_URL_SOCIAL_TOPICS}&_cb=${Date.now()}`, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const text = await response.text();
-    const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);/s);
+    const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?/s);
     if (!match || !match[1]) throw new Error('Format respon sheet tidak valid');
     const data = JSON.parse(match[1]);
     const rows = data.table?.rows || [];
@@ -1452,19 +1486,19 @@ export async function fetchSocialMediaTopics(): Promise<SocialMediaTopicsData> {
 
     for (const r of rows) {
       const c = r.c || [];
-      const col0 = c[0]?.v ? String(c[0].v).trim() : '';
+      const col0 = getCellStr(c[0]);
       if (!col0) continue;
 
-      if (col0.toLowerCase().includes('pengaduan')) {
+      if (col0.toLowerCase() === 'pengaduan') {
         currentCategory = 'pengaduan';
         continue;
       }
-      if (col0.toLowerCase().includes('informasi')) {
+      if (col0.toLowerCase() === 'informasi') {
         currentCategory = 'informasi';
         continue;
       }
 
-      let rawVal = c[1]?.v;
+      const rawVal = c[1]?.v;
       let jumlah = 0;
       if (typeof rawVal === 'number') {
         if (rawVal > 0 && rawVal < 100 && String(c[1]?.f || '').includes('.')) {
@@ -1476,16 +1510,19 @@ export async function fetchSocialMediaTopics(): Promise<SocialMediaTopicsData> {
         jumlah = parseInt(rawVal.replace(/\./g, '').replace(/,/g, ''), 10) || 0;
       }
 
-      const persenStr = c[2]?.v ? String(c[2].v).trim() : (c[2]?.f ? String(c[2].f).trim() : '');
-      const persenClean = persenStr.replace('%', '').replace(',', '.').trim();
+      const persenRaw = getCellStr(c[2]);
+      const persenClean = persenRaw.replace('%', '').replace(',', '.').trim();
       const persenVal = parseFloat(persenClean) || 0;
+      const persenFormatted = normalizePercentDisplay(
+        persenRaw.includes('%') ? persenRaw : `${persenRaw}%`
+      );
 
       const item: SocialMediaTopicItem = {
         rank: (currentCategory === 'informasi' ? infoList.length : pengaduanList.length) + 1,
         topik: col0,
         jumlah,
         formattedJumlah: new Intl.NumberFormat('id-ID').format(jumlah),
-        persen: persenStr.includes('%') ? persenStr : `${persenStr}%`,
+        persen: persenFormatted,
         persenVal
       };
 
@@ -1526,12 +1563,12 @@ function parseTimeToSeconds(timeStr: string): number {
 export async function fetchSocialMediaData(): Promise<SocialMediaData> {
   try {
     const [response, topics] = await Promise.all([
-      fetch(GVIZ_URL_SOCIAL),
+      fetch(`${GVIZ_URL_SOCIAL}&_cb=${Date.now()}`, { cache: 'no-store' }),
       fetchSocialMediaTopics().catch(() => DEFAULT_SOCIAL_MEDIA_TOPICS)
     ]);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const text = await response.text();
-    const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);/s);
+    const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?/s);
     if (!match || !match[1]) throw new Error('Format respon Google Sheet tidak valid');
 
     const data = JSON.parse(match[1]);
@@ -1569,6 +1606,10 @@ export async function fetchSocialMediaData(): Promise<SocialMediaData> {
       const vikaStatus = Math.round(Number(c[13]?.v) || 0);
       const vikaTagihan = Math.round(Number(c[14]?.v) || 0);
       const vikaTotal = Math.round(Number(c[15]?.v) || (vikaStatus + vikaTagihan));
+
+      if (totalMedsos === 0 && vikaTotal === 0) {
+        continue;
+      }
 
       monthly.push({
         bulan: monthLabel,

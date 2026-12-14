@@ -14,14 +14,17 @@ import {
   Send,
   HelpCircle,
   AlertTriangle,
-  Bot,
   Copy,
   Check,
   BarChart3,
   Layers,
   Sparkles,
   Info,
-  ExternalLink
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  Target
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -137,6 +140,49 @@ function ThreadsLogo({ className = "w-5 h-5" }: { className?: string }) {
   );
 }
 
+// Custom VIKA (Voice Interaktif JKN) Voice Assistant SVG Logo
+function VikaLogo({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="vika-badge-grad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34d399" />
+          <stop offset="50%" stopColor="#0d9488" />
+          <stop offset="100%" stopColor="#0284c7" />
+        </linearGradient>
+        <linearGradient id="vika-shine" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="30" height="30" rx="8.5" fill="url(#vika-badge-grad)" />
+      <rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke="url(#vika-shine)" strokeWidth="1" />
+      {/* Headset / Voice Assistant Arch & Mic */}
+      <rect x="13.25" y="7.5" width="5.5" height="9.5" rx="2.75" fill="#ffffff" />
+      <path d="M10.5 14.5C10.5 17.5376 12.9624 20 16 20C19.0376 20 21.5 17.5376 21.5 14.5" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+      <path d="M16 20V23.5M12.75 23.5H19.25" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+      {/* Interactive Soundwave Bars */}
+      <path d="M7.2 12.5V16.5" stroke="#a7f3d0" strokeWidth="2" strokeLinecap="round" />
+      <path d="M24.8 12.5V16.5" stroke="#a7f3d0" strokeWidth="2" strokeLinecap="round" />
+      <path d="M4.5 13.8V15.2" stroke="#d1fae5" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M27.5 13.8V15.2" stroke="#d1fae5" strokeWidth="1.8" strokeLinecap="round" />
+      {/* Interactive Sparkle Accent */}
+      <path d="M24.5 6.2L25.1 7.7L26.6 8.3L25.1 8.9L24.5 10.4L23.9 8.9L22.4 8.3L23.9 7.7L24.5 6.2Z" fill="#fde68a" />
+    </svg>
+  );
+}
+
+function VikaWatermark({ className = "w-28 h-28" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="13" y="6.5" width="6" height="10.5" rx="3" stroke="#ffffff" strokeWidth="1.8" />
+      <path d="M9.5 14.5C9.5 18.0899 12.4101 21 16 21C19.5899 21 22.5 18.0899 22.5 14.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M16 21V25M12 25H20" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M6.2 11.5V17.5M3.2 13.2V15.8M25.8 11.5V17.5M28.8 13.2V15.8" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 // Map Official Social Media Accounts
 const SOCIAL_ACCOUNTS: Record<string, { account: string; Logo: React.ComponentType<{ className?: string }> }> = {
   instagram: {
@@ -181,8 +227,13 @@ export function SocialMediaDashboard({
   const [viewMode, setViewMode] = useState<'all' | 'social' | 'vika'>('all');
   const [copied, setCopied] = useState(false);
   const [topicCategory, setTopicCategory] = useState<'all' | 'informasi' | 'pengaduan'>('all');
+  const [showDetailTable, setShowDetailTable] = useState<boolean>(true);
 
   const topicsData = socialData.topics || DEFAULT_SOCIAL_MEDIA_TOPICS;
+  const maxInfoPct = Math.max(...topicsData.informasi.map(i => i.persenVal), 1);
+  const maxPengaduanPct = Math.max(...topicsData.pengaduan.map(i => i.persenVal), 1);
+  const topInfo = topicsData.informasi[0];
+  const topPengaduan = topicsData.pengaduan[0];
 
   // Filter months by search query
   const filteredMonthly = useMemo(() => {
@@ -286,34 +337,98 @@ export function SocialMediaDashboard({
     ];
   }, [filteredTotals, socialData.percentages]);
 
+  // Dynamic Summary metrics for Media Sosial & VIKA
+  const summaryMetrics = useMemo(() => {
+    const activeMonths = filteredMonthly.filter((m) => m.jumlah > 0 || m.vikaTotal > 0);
+    const months = activeMonths.length > 0 ? activeMonths : filteredMonthly;
+    const monthCount = months.length || 1;
+
+    const firstBulan = months[0]?.bulan?.trim() || 'Januari 2026';
+    const lastBulan = months[months.length - 1]?.bulan?.trim() || firstBulan;
+    const shortMap: Record<string, string> = {
+      januari: 'Jan', februari: 'Feb', maret: 'Mar', april: 'Apr',
+      mei: 'Mei', juni: 'Jun', juli: 'Jul', agustus: 'Agu',
+      september: 'Sep', oktober: 'Okt', november: 'Nov', desember: 'Des'
+    };
+    const firstParts = firstBulan.split(/\s+/);
+    const lastParts = lastBulan.split(/\s+/);
+    const firstMonth = firstParts[0] || firstBulan;
+    const lastMonth = lastParts[0] || lastBulan;
+    const year = lastParts[1] || firstParts[1] || '2026';
+    const firstShort = shortMap[firstMonth.toLowerCase()] || firstMonth.slice(0, 3);
+    const lastShort = shortMap[lastMonth.toLowerCase()] || lastMonth.slice(0, 3);
+    const periodShort = firstBulan === lastBulan ? firstBulan : `${firstShort} - ${lastShort} ${year}`;
+    const periodFull = firstBulan === lastBulan ? firstBulan : `${firstMonth} – ${lastMonth} ${year}`;
+    const periodSd = firstBulan === lastBulan ? firstBulan : `${firstMonth} s.d. ${lastMonth} ${year}`;
+
+    const medsosMonths = months.filter((m) => m.jumlah > 0);
+    const peakMedsosMonth = (medsosMonths.length > 0 ? medsosMonths : months).reduce((prev, curr) =>
+      curr.jumlah > prev.jumlah ? curr : prev
+    , (medsosMonths[0] || months[0]));
+    const lowestMedsosMonth = (medsosMonths.length > 0 ? medsosMonths : months).reduce((prev, curr) =>
+      curr.jumlah < prev.jumlah ? curr : prev
+    , (medsosMonths[0] || months[0]));
+
+    const vikaMonths = months.filter((m) => m.vikaTotal > 0);
+    const peakVikaMonth = (vikaMonths.length > 0 ? vikaMonths : months).reduce((prev, curr) =>
+      curr.vikaTotal > prev.vikaTotal ? curr : prev
+    , (vikaMonths[0] || months[0]));
+
+    const responMonths = months.filter((m) => m.responTimeSeconds > 0);
+    const fastestResponMonth = (responMonths.length > 0 ? responMonths : months).reduce((prev, curr) =>
+      curr.responTimeSeconds < prev.responTimeSeconds ? curr : prev
+    , (responMonths[0] || months[0]));
+
+    const sortedChannels = [...socialData.channelSummary].sort((a, b) => b.count - a.count);
+    const topChannel = sortedChannels[0];
+    const secondChannel = sortedChannels[1];
+    const thirdChannel = sortedChannels[2];
+    const top3PctVal = (topChannel?.pctVal || 0) + (secondChannel?.pctVal || 0) + (thirdChannel?.pctVal || 0);
+
+    const grandTotal = filteredTotals.grandTotalDigital || (filteredTotals.jumlah + filteredTotals.vikaTotal);
+    const medsosSharePct = grandTotal > 0
+      ? ((filteredTotals.jumlah / grandTotal) * 100).toFixed(2).replace('.', ',') + '%'
+      : '0,00%';
+    const vikaSharePct = grandTotal > 0
+      ? ((filteredTotals.vikaTotal / grandTotal) * 100).toFixed(2).replace('.', ',') + '%'
+      : '0,00%';
+
+    const formatPctComma = (pct: string) => pct.replace('.', ',');
+
+    return {
+      monthCount,
+      periodShort,
+      periodFull,
+      periodSd,
+      avgMonthlyDigital: Math.round(grandTotal / monthCount),
+      avgMonthlyMedsos: Math.round(filteredTotals.jumlah / monthCount),
+      avgMonthlyVika: Math.round(filteredTotals.vikaTotal / monthCount),
+      peakMedsosMonth,
+      lowestMedsosMonth,
+      peakVikaMonth,
+      fastestResponMonth,
+      topChannel,
+      secondChannel,
+      thirdChannel,
+      top3Pct: top3PctVal.toFixed(2).replace('.', ',') + '%',
+      medsosSharePct,
+      vikaSharePct,
+      vikaStatusPct: formatPctComma(socialData.percentages.vikaStatusKepesertaan || '0%'),
+      vikaTagihanPct: formatPctComma(socialData.percentages.vikaTagihanIuran || '0%'),
+      formatPctComma
+    };
+  }, [filteredMonthly, filteredTotals, socialData.channelSummary, socialData.percentages]);
+
   return (
     <div className="space-y-6">
-      
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-gradient-to-r from-blue-900/90 via-slate-900 to-indigo-950 rounded-2xl text-white shadow-md border border-blue-800/40">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-blue-600/40 border border-blue-400/30 text-blue-300">
-            <Share2 size={22} />
-          </div>
-          <div>
-            <h2 className="font-bold text-base sm:text-lg">
-              Pemanfaatan Media Sosial &amp; Layanan Digital
-            </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Data resmi Care Center 165 mencakup 8 kanal Media Sosial &amp; VIKA (Voice Interaktif JKN) periode Januari – September 2026.
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Top Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Interaksi Media Sosial */}
+        {/* Total interaksi Media Sosial */}
         <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between hover:border-blue-300 transition-all">
           <div className="flex items-start justify-between">
             <div>
               <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                Total Interaksi Medsos
+                Total interaksi Media Sosial
               </span>
               <p className="text-3xl font-bold mt-1 text-slate-800">
                 {new Intl.NumberFormat('id-ID').format(filteredTotals.jumlah)}
@@ -323,9 +438,11 @@ export function SocialMediaDashboard({
               <Share2 size={22} />
             </div>
           </div>
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">Kanal Dominan:</span>
-            <span className="font-bold text-pink-600">Instagram (72,61%)</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+            <span className="text-slate-500">Kanal Media Sosial Paling Diminati:</span>
+            <span className="font-bold text-pink-600 shrink-0">
+              {summaryMetrics.topChannel?.name || 'Instagram'} ({summaryMetrics.formatPctComma(summaryMetrics.topChannel?.pct || '0%')})
+            </span>
           </div>
         </div>
 
@@ -353,26 +470,41 @@ export function SocialMediaDashboard({
           </div>
         </div>
 
-        {/* Total Interaksi VIKA */}
+        {/* Total VIKA (Voice Interaktif JKN) */}
         <div className="bg-gradient-to-br from-emerald-700 via-teal-700 to-emerald-600 p-5 rounded-2xl shadow-lg text-white flex flex-col justify-between overflow-hidden relative">
-          <div className="relative z-10">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">
-              Total VIKA (Interaktif JKN)
-            </span>
-            <p className="text-3xl font-bold mt-1">
-              {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTotal)}
-            </p>
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">
+                Total VIKA (Voice Interaktif JKN)
+              </span>
+              <p className="text-3xl font-bold mt-1">
+                {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTotal)}
+              </p>
+            </div>
+            <div className="p-1.5 rounded-xl bg-white/15 backdrop-blur-xs border border-white/25 shadow-sm shrink-0">
+              <VikaLogo className="w-8 h-8" />
+            </div>
           </div>
-          <div className="relative z-10 mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-xs text-emerald-100">
-            <span>Status: {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaStatusKepesertaan)} (81%)</span>
-            <span>Tagihan: {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTagihanIuran)} (19%)</span>
+          <div className="relative z-10 mt-3 pt-3 border-t border-white/15 flex flex-col gap-1 text-[11px] text-emerald-100">
+            <div className="flex items-center justify-between gap-2">
+              <span>Informasi Status Kepesertaan:</span>
+              <span className="font-bold text-white shrink-0">
+                {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaStatusKepesertaan)} ({summaryMetrics.vikaStatusPct})
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span>Informasi Tagihan Iuran:</span>
+              <span className="font-bold text-white shrink-0">
+                {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTagihanIuran)} ({summaryMetrics.vikaTagihanPct})
+              </span>
+            </div>
           </div>
-          <div className="absolute -right-4 -bottom-4 opacity-10 scale-125 transform rotate-12 pointer-events-none">
-            <Bot size={110} />
+          <div className="absolute -right-3 -bottom-3 opacity-15 transform rotate-6 pointer-events-none">
+            <VikaWatermark className="w-28 h-28" />
           </div>
         </div>
 
-        {/* Grand Total Interaksi Digital */}
+        {/* Grand Total Layanan Digital */}
         <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between hover:border-emerald-300 transition-all">
           <div className="flex items-start justify-between">
             <div>
@@ -387,9 +519,9 @@ export function SocialMediaDashboard({
               <Activity size={22} />
             </div>
           </div>
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Medsos (359K) + VIKA (337K)</span>
-            <span className="font-bold text-slate-700">9 Bulan 2026</span>
+          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Media Sosial dan VIKA (Voice Interaktif JKN)</span>
+            <span className="font-bold text-slate-700 shrink-0">Periode {summaryMetrics.monthCount} Bulan</span>
           </div>
         </div>
       </div>
@@ -422,13 +554,14 @@ export function SocialMediaDashboard({
           <button
             onClick={() => setViewMode('vika')}
             className={cn(
-              "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+              "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
               viewMode === 'vika'
                 ? "bg-emerald-600 text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             )}
           >
-            VIKA (Voice Interaktif JKN)
+            <VikaLogo className="w-4 h-4 shrink-0" />
+            <span>VIKA (Voice Interaktif JKN)</span>
           </button>
           <a
             href="https://bpjskscc.jasnita.co.id/wallboard-sosmed"
@@ -477,7 +610,7 @@ export function SocialMediaDashboard({
                     : 'Tren Interaksi VIKA (Voice Interaktif JKN) per Bulan'}
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Data resmi Care Center 165 (Januari s.d. September 2026)
+                Data resmi Care Center 165 ({summaryMetrics.periodSd})
               </p>
             </div>
           </div>
@@ -648,9 +781,11 @@ export function SocialMediaDashboard({
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-            <span>Kanal Dominan:</span>
-            <span className="font-bold text-pink-600">Instagram (260.959 / 72,61%)</span>
+          <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between gap-2">
+            <span>Kanal Media Sosial Paling Diminati:</span>
+            <span className="font-bold text-pink-600 shrink-0">
+              {summaryMetrics.topChannel?.name || 'Instagram'} ({new Intl.NumberFormat('id-ID').format(summaryMetrics.topChannel?.count || 0)} / {summaryMetrics.formatPctComma(summaryMetrics.topChannel?.pct || '0%')})
+            </span>
           </div>
         </div>
 
@@ -671,7 +806,7 @@ export function SocialMediaDashboard({
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-4">
-              Waktu rata-rata penanganan tiket per bulan (Januari – September 2026)
+              Waktu rata-rata penanganan tiket per bulan ({summaryMetrics.periodSd})
             </p>
 
             <div className="w-full h-64">
@@ -715,7 +850,9 @@ export function SocialMediaDashboard({
 
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span>Respon Tercepat:</span>
-            <span className="font-bold text-emerald-600">Januari (3m 07s) &amp; Agustus (3m 10s)</span>
+            <span className="font-bold text-emerald-600">
+              {summaryMetrics.fastestResponMonth?.bulan} ({formatResponTimeHuman(summaryMetrics.fastestResponMonth?.responTime || '0:00:00')})
+            </span>
           </div>
         </div>
 
@@ -723,8 +860,11 @@ export function SocialMediaDashboard({
         <div className="lg:col-span-6 bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <h3 className="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
-                <Bot size={18} className="text-emerald-600" /> VIKA (Voice Interaktif JKN)
+              <h3 className="font-bold text-slate-800 flex items-center gap-2.5 text-sm sm:text-base">
+                <span className="inline-flex items-center justify-center rounded-lg shadow-xs shrink-0">
+                  <VikaLogo className="w-7 h-7" />
+                </span>
+                <span>VIKA (Voice Interaktif JKN)</span>
               </h3>
               <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                 Total: {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTotal)}
@@ -739,10 +879,10 @@ export function SocialMediaDashboard({
               <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-200/80">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold text-blue-700 uppercase">
-                    Status Kepesertaan
+                    Informasi Status Kepesertaan
                   </span>
                   <span className="font-bold bg-blue-200/70 px-2 py-0.5 rounded text-blue-900 text-xs">
-                    {socialData.percentages.vikaStatusKepesertaan}
+                    {summaryMetrics.vikaStatusPct}
                   </span>
                 </div>
                 <p className="text-2xl font-bold text-blue-900 mt-2">
@@ -757,7 +897,7 @@ export function SocialMediaDashboard({
                     Informasi Tagihan Iuran
                   </span>
                   <span className="font-bold bg-emerald-200/70 px-2 py-0.5 rounded text-emerald-900 text-xs">
-                    {socialData.percentages.vikaTagihanIuran}
+                    {summaryMetrics.vikaTagihanPct}
                   </span>
                 </div>
                 <p className="text-2xl font-bold text-emerald-900 mt-2">
@@ -770,28 +910,28 @@ export function SocialMediaDashboard({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
                 <span>Distribusi Layanan VIKA:</span>
-                <span>81,07% vs 18,93%</span>
+                <span>{summaryMetrics.vikaStatusPct} vs {summaryMetrics.vikaTagihanPct}</span>
               </div>
               <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
                 <div 
                   className="bg-blue-600 h-full" 
-                  style={{ width: '81.07%' }} 
-                  title="Status Kepesertaan: 81.07%" 
+                  style={{ width: socialData.percentages.vikaStatusKepesertaan }} 
+                  title={`Informasi Status Kepesertaan: ${summaryMetrics.vikaStatusPct}`} 
                 />
                 <div 
                   className="bg-emerald-500 h-full" 
-                  style={{ width: '18.93%' }} 
-                  title="Tagihan Iuran: 18.93%" 
+                  style={{ width: socialData.percentages.vikaTagihanIuran }} 
+                  title={`Informasi Tagihan Iuran: ${summaryMetrics.vikaTagihanPct}`} 
                 />
               </div>
               <div className="flex items-center justify-between text-[10px] text-slate-400">
                 <span className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-blue-600" />
-                  Status Kepesertaan (273.358)
+                  Informasi Status Kepesertaan ({new Intl.NumberFormat('id-ID').format(filteredTotals.vikaStatusKepesertaan)})
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  Tagihan Iuran (63.813)
+                  Informasi Tagihan Iuran ({new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTagihanIuran)})
                 </span>
               </div>
             </div>
@@ -800,7 +940,9 @@ export function SocialMediaDashboard({
 
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span>Bulan Tertinggi VIKA:</span>
-            <span className="font-bold text-emerald-600">Februari 2026 (72.064 interaksi)</span>
+            <span className="font-bold text-emerald-600">
+              {summaryMetrics.peakVikaMonth?.bulan} ({new Intl.NumberFormat('id-ID').format(summaryMetrics.peakVikaMonth?.vikaTotal || 0)} interaksi)
+            </span>
           </div>
         </div>
 
@@ -921,7 +1063,7 @@ export function SocialMediaDashboard({
                       <div className="w-full h-1.5 bg-slate-200/70 rounded-full overflow-hidden">
                         <div 
                           className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all duration-500" 
-                          style={{ width: `${Math.min(100, (item.persenVal / 16.05) * 100)}%` }}
+                          style={{ width: `${Math.min(100, (item.persenVal / maxInfoPct) * 100)}%` }}
                         />
                       </div>
                     </div>
@@ -929,9 +1071,13 @@ export function SocialMediaDashboard({
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-                <span>Topik Informasi Terbanyak:</span>
-                <span className="font-bold text-blue-700">Kanal Layanan (39.014 / 16,05%)</span>
+              <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between gap-2">
+                <span className="shrink-0">Topik Informasi Terbanyak:</span>
+                {topInfo && (
+                  <span className="font-bold text-blue-700 text-right">
+                    {topInfo.topik} ({topInfo.formattedJumlah} / {topInfo.persen})
+                  </span>
+                )}
               </div>
             </div>
           )}
@@ -992,7 +1138,7 @@ export function SocialMediaDashboard({
                       <div className="w-full h-1.5 bg-slate-200/70 rounded-full overflow-hidden">
                         <div 
                           className="h-full rounded-full bg-gradient-to-r from-rose-500 to-red-600 transition-all duration-500" 
-                          style={{ width: `${Math.min(100, (item.persenVal / 40.62) * 100)}%` }}
+                          style={{ width: `${Math.min(100, (item.persenVal / maxPengaduanPct) * 100)}%` }}
                         />
                       </div>
                     </div>
@@ -1000,9 +1146,13 @@ export function SocialMediaDashboard({
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-                <span>Keluhan Paling Dominan:</span>
-                <span className="font-bold text-rose-700">Mobile JKN sulit diakses (2.249 / 40,62%)</span>
+              <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between gap-2">
+                <span className="shrink-0">Keluhan Paling Dominan:</span>
+                {topPengaduan && (
+                  <span className="font-bold text-rose-700 text-right">
+                    {topPengaduan.topik} ({topPengaduan.formattedJumlah} / {topPengaduan.persen})
+                  </span>
+                )}
               </div>
             </div>
           )}
@@ -1011,7 +1161,10 @@ export function SocialMediaDashboard({
 
       {/* Tabel Rinci Pemanfaatan Media Sosial */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+        <div className={cn(
+          "p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70",
+          showDetailTable && "border-b border-slate-200"
+        )}>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-slate-800 text-sm sm:text-base">
@@ -1022,21 +1175,37 @@ export function SocialMediaDashboard({
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Rincian interaksi 8 kanal media sosial dan waktu respon per bulan periode 2026
+              Rincian interaksi 8 kanal media sosial dan waktu respon per bulan ({summaryMetrics.periodSd})
             </p>
           </div>
 
           <div className="flex items-center gap-2">
+            {showDetailTable && (
+              <button
+                type="button"
+                onClick={handleCopyTable}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shadow-2xs"
+                title="Salin tabel ke clipboard (format TSV/Excel)"
+              >
+                {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                <span>{copied ? 'Tersalin!' : 'Salin Data'}</span>
+              </button>
+            )}
             <button
-              onClick={handleCopyTable}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shadow-2xs"
-              title="Salin tabel ke clipboard (format TSV/Excel)"
+              type="button"
+              onClick={() => setShowDetailTable(!showDetailTable)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shadow-2xs"
+              aria-expanded={showDetailTable}
+              title={showDetailTable ? 'Sembunyikan Tabel Rinci Pemanfaatan Media Sosial' : 'Tampilkan Tabel Rinci Pemanfaatan Media Sosial'}
             >
-              {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-              <span>{copied ? 'Tersalin!' : 'Salin Data'}</span>
+              {showDetailTable ? <EyeOff size={14} className="text-slate-500" /> : <Eye size={14} className="text-blue-600" />}
+              <span>{showDetailTable ? 'Sembunyikan' : 'Tampilkan'}</span>
             </button>
           </div>
         </div>
+
+        {showDetailTable && (
+          <>
 
         <div className="overflow-x-auto">
           <table className="w-full table-fixed text-left text-xs border-collapse">
@@ -1192,6 +1361,167 @@ export function SocialMediaDashboard({
           <span className="text-[11px] text-slate-400">
             Data Resmi Care Center 165
           </span>
+        </div>
+          </>
+        )}
+      </div>
+
+      {/* Summary Section - Media Sosial & VIKA */}
+      <div className="w-full bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-blue-600 text-white rounded-lg">
+              <Sparkles size={15} />
+            </div>
+            <h3 className="font-bold text-slate-800 text-sm sm:text-base">
+              Summary — Pemanfaatan Media Sosial &amp; Layanan Digital
+            </h3>
+          </div>
+          <span className="text-[11px] text-slate-500 font-medium">
+            {summaryMetrics.periodSd} ({summaryMetrics.monthCount} Bulan)
+          </span>
+        </div>
+
+        {/* Highlight Strip */}
+        <div className="px-4 sm:px-5 pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Total Interaksi Digital
+            </span>
+            <p className="text-lg font-extrabold text-slate-900 mt-0.5">
+              {new Intl.NumberFormat('id-ID').format(filteredTotals.grandTotalDigital)}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Rata-rata {new Intl.NumberFormat('id-ID').format(summaryMetrics.avgMonthlyDigital)} / bulan
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200/70">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700">
+              Proporsi Media Sosial vs VIKA
+            </span>
+            <p className="text-lg font-extrabold text-blue-900 mt-0.5">
+              {summaryMetrics.medsosSharePct} <span className="text-xs font-semibold text-slate-500">vs</span> {summaryMetrics.vikaSharePct}
+            </p>
+            <p className="text-[11px] text-slate-600 mt-0.5">
+              Media Sosial {new Intl.NumberFormat('id-ID').format(filteredTotals.jumlah)} • VIKA {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTotal)}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-pink-50/50 border border-pink-200/70">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-pink-700">
+              Kanal Media Sosial Paling Diminati
+            </span>
+            <p className="text-lg font-extrabold text-pink-900 mt-0.5">
+              {summaryMetrics.topChannel?.name || 'Instagram'} ({summaryMetrics.formatPctComma(summaryMetrics.topChannel?.pct || '0%')})
+            </p>
+            <p className="text-[11px] text-slate-600 mt-0.5">
+              {new Intl.NumberFormat('id-ID').format(summaryMetrics.topChannel?.count || 0)} interaksi sepanjang {summaryMetrics.periodShort}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/70">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+              Rata-Rata Respon Time
+            </span>
+            <p className="text-lg font-extrabold text-indigo-900 mt-0.5">
+              {formatResponTimeHuman(filteredTotals.avgResponTime)}
+            </p>
+            <p className="text-[11px] text-slate-600 mt-0.5">
+              Tercepat: {summaryMetrics.fastestResponMonth?.bulan} ({formatResponTimeHuman(summaryMetrics.fastestResponMonth?.responTime || '0:00:00')})
+            </p>
+          </div>
+        </div>
+
+        {/* 2-Column Insights & Results */}
+        <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200/70">
+            <div className="flex items-center gap-2 mb-2.5 pb-2 border-b border-amber-200/60">
+              <Lightbulb size={15} className="text-amber-600 shrink-0" />
+              <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wide">
+                Key Insights
+              </h4>
+            </div>
+            <ul className="space-y-2 text-xs text-slate-700">
+              <li className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
+                <span>
+                  <strong>Trafik Media Sosial ({summaryMetrics.periodFull}):</strong> Total{' '}
+                  <strong className="text-slate-900">{new Intl.NumberFormat('id-ID').format(filteredTotals.jumlah)}</strong> interaksi di 8 kanal (rata-rata{' '}
+                  <strong>{new Intl.NumberFormat('id-ID').format(summaryMetrics.avgMonthlyMedsos)}/bln</strong>); puncak pada{' '}
+                  <strong>{summaryMetrics.peakMedsosMonth?.bulan}</strong> ({new Intl.NumberFormat('id-ID').format(summaryMetrics.peakMedsosMonth?.jumlah || 0)}) dan terendah pada{' '}
+                  <strong>{summaryMetrics.lowestMedsosMonth?.bulan}</strong> ({new Intl.NumberFormat('id-ID').format(summaryMetrics.lowestMedsosMonth?.jumlah || 0)}).
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
+                <span>
+                  <strong>Konsentrasi 3 Kanal Teratas ({summaryMetrics.top3Pct}):</strong>{' '}
+                  <strong>{summaryMetrics.topChannel?.name}</strong> ({summaryMetrics.formatPctComma(summaryMetrics.topChannel?.pct || '0%')}),{' '}
+                  <strong>{summaryMetrics.secondChannel?.name}</strong> ({summaryMetrics.formatPctComma(summaryMetrics.secondChannel?.pct || '0%')}), dan{' '}
+                  <strong>{summaryMetrics.thirdChannel?.name}</strong> ({summaryMetrics.formatPctComma(summaryMetrics.thirdChannel?.pct || '0%')}) menjadi kontributor utama interaksi media sosial.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
+                <span>
+                  <strong>Topik Informasi &amp; Pengaduan:</strong> Permintaan informasi tertinggi pada{' '}
+                  <em>{topInfo?.topik}</em> (<strong>{topInfo?.formattedJumlah}</strong> / <strong>{topInfo?.persen}</strong>), sedangkan pengaduan paling dominan pada{' '}
+                  <em>{topPengaduan?.topik}</em> (<strong>{topPengaduan?.formattedJumlah}</strong> / <strong>{topPengaduan?.persen}</strong>).
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
+                <span>
+                  <strong>Pemanfaatan VIKA:</strong> Sebanyak{' '}
+                  <strong>{new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTotal)}</strong> interaksi dilayani otomatis (puncak{' '}
+                  <strong>{summaryMetrics.peakVikaMonth?.bulan}</strong> sebanyak{' '}
+                  <strong>{new Intl.NumberFormat('id-ID').format(summaryMetrics.peakVikaMonth?.vikaTotal || 0)}</strong>), dengan dominasi pengecekan{' '}
+                  <em>Status Kepesertaan</em> sebesar <strong>{summaryMetrics.vikaStatusPct}</strong>.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200/70">
+            <div className="flex items-center gap-2 mb-2.5 pb-2 border-b border-emerald-200/60">
+              <Target size={15} className="text-emerald-600 shrink-0" />
+              <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wide">
+                Key Results
+              </h4>
+            </div>
+            <ul className="space-y-2 text-xs text-slate-700">
+              <li className="flex items-start gap-2">
+                <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Performa Waktu Respon:</strong> Rata-rata respon time penanganan media sosial terjaga di{' '}
+                  <strong className="text-emerald-800">{formatResponTimeHuman(filteredTotals.avgResponTime)}</strong> ({filteredTotals.avgResponTime}), dengan capaian tercepat di{' '}
+                  <strong>{summaryMetrics.fastestResponMonth?.bulan}</strong> ({formatResponTimeHuman(summaryMetrics.fastestResponMonth?.responTime || '0:00:00')}).
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Efektivitas Layanan Mandiri (VIKA):</strong> Kanal otomatis VIKA menampung{' '}
+                  <strong className="text-emerald-800">{summaryMetrics.vikaSharePct}</strong> total layanan digital ({new Intl.NumberFormat('id-ID').format(filteredTotals.vikaStatusKepesertaan)} status kepesertaan &amp;{' '}
+                  {new Intl.NumberFormat('id-ID').format(filteredTotals.vikaTagihanIuran)} informasi tagihan iuran).
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Jangkauan Multi-Kanal:</strong> Seluruh 8 kanal media sosial aktif melayani{' '}
+                  <strong>{new Intl.NumberFormat('id-ID').format(filteredTotals.jumlah)}</strong> interaksi peserta sepanjang periode {summaryMetrics.periodShort}.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Rekomendasi Tindak Lanjut:</strong> Perbaikan stabilitas registrasi &amp; antrean Mobile JKN untuk menekan keluhan utama (<strong>{topPengaduan?.persen}</strong>) serta edukasi informasi kanal layanan secara proaktif.
+                </span>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
 
