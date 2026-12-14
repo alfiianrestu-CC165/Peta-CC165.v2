@@ -544,7 +544,7 @@ export function VoiceDashboard({
                 <div 
                   style={{ width: `${Math.max(categoryStackedData.otherPct ?? 0, 4)}%` }}
                   className="bg-slate-600 rounded-lg flex items-center justify-center text-white text-[11px] font-bold shadow-2xs transition-all hover:brightness-110 cursor-pointer relative group"
-                  title={`Kategori Lainnya (Salah sambung, OOT dll): ${otherPctFormatted}% (${new Intl.NumberFormat('id-ID').format(categoryStackedData.other ?? 0)})`}
+                  title={`Kategori Lainnya : Salah Sambung, Empty Call, OOT (out off topic) dll: ${otherPctFormatted}% (${new Intl.NumberFormat('id-ID').format(categoryStackedData.other ?? 0)})`}
                 >
                   <span className="truncate px-1">{otherPctFormatted}%</span>
                 </div>
@@ -625,16 +625,16 @@ export function VoiceDashboard({
                 </div>
               </div>
 
-              {/* Kategori Lainnya : Salah sambung, OOT (out off topic) dll */}
+              {/* Kategori Lainnya : Salah Sambung, Empty Call, OOT (out off topic) dll */}
               <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 transition-colors">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="w-2.5 h-2.5 rounded-full bg-slate-600 ring-2 ring-slate-200 shrink-0"></span>
                     <span
                       className="text-xs font-bold text-slate-800 truncate"
-                      title="Kategori Lainnya : Salah sambung, OOT (out off topic) dll"
+                      title="Kategori Lainnya : Salah Sambung, Empty Call, OOT (out off topic) dll"
                     >
-                      Kategori Lainnya : Salah sambung, OOT (out off topic) dll
+                      Kategori Lainnya : Salah Sambung, Empty Call, OOT (out off topic) dll
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -813,7 +813,7 @@ export function VoiceDashboard({
                   % Tidak Tuntas pada<br />Layanan CC 165
                 </th>
                 <th rowSpan={2} className="px-1.5 py-2 text-center align-middle bg-slate-100 text-slate-700">
-                  Kategori Lainnya :<br />Salah sambung, OOT<br />(out off topic) dll
+                  Kategori Lainnya :<br />Salah Sambung, Empty Call,<br />OOT (out off topic) dll
                 </th>
               </tr>
               <tr className="border-b border-slate-200 text-[9px] font-bold uppercase tracking-tight leading-tight">
