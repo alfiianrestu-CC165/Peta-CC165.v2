@@ -405,6 +405,8 @@ function parseRegionalRows(rawRows: string[][]): RegionalData | null {
     agustus: 0,
     september: 0,
     oktober: 0,
+    november: 0,
+    desember: 0,
     total: 0
   };
 
@@ -432,7 +434,9 @@ function parseRegionalRows(rawRows: string[][]): RegionalData | null {
     const aug = parseNum(row[10]);
     const sep = parseNum(row[11]);
     const oct = parseNum(row[12]);
-    const branchTotal = jan + feb + mar + apr + may + jun + jul + aug + sep + oct;
+    const nov = parseNum(row[13]);
+    const dec = parseNum(row[14]);
+    const branchTotal = jan + feb + mar + apr + may + jun + jul + aug + sep + oct + nov + dec;
 
     const branchObj: BranchOfficeData = {
       kantorCabang: kc,
@@ -448,6 +452,8 @@ function parseRegionalRows(rawRows: string[][]): RegionalData | null {
       agustus: aug,
       september: sep,
       oktober: oct,
+      november: nov,
+      desember: dec,
       total: branchTotal
     };
 
@@ -463,6 +469,8 @@ function parseRegionalRows(rawRows: string[][]): RegionalData | null {
     totals.agustus += aug;
     totals.september += sep;
     totals.oktober += oct;
+    totals.november += nov;
+    totals.desember += dec;
     totals.total += branchTotal;
 
     if (!regionMap.has(kw)) {
@@ -482,6 +490,8 @@ function parseRegionalRows(rawRows: string[][]): RegionalData | null {
         agustus: 0,
         september: 0,
         oktober: 0,
+        november: 0,
+        desember: 0,
         total: 0,
         percentage: 0,
         branches: []
@@ -504,6 +514,8 @@ function parseRegionalRows(rawRows: string[][]): RegionalData | null {
     reg.agustus += aug;
     reg.september += sep;
     reg.oktober += oct;
+    reg.november += nov;
+    reg.desember = (reg.desember || 0) + dec;
     reg.total += branchTotal;
 
     if (prov) {
@@ -540,7 +552,7 @@ export async function fetchRegionalData(): Promise<RegionalData> {
     regions: [],
     branches: [],
     provinces: [],
-    totals: { januari: 0, februari: 0, maret: 0, april: 0, mei: 0, juni: 0, juli: 0, agustus: 0, september: 0, oktober: 0, total: 0 }
+    totals: { januari: 0, februari: 0, maret: 0, april: 0, mei: 0, juni: 0, juli: 0, agustus: 0, september: 0, oktober: 0, november: 0, desember: 0, total: 0 }
   };
 
   try {
@@ -553,7 +565,7 @@ export async function fetchRegionalData(): Promise<RegionalData> {
         const rows = json.table?.rows || [];
         const rawRows: string[][] = rows.map((r: any) => {
           const c = r.c || [];
-          return Array.from({ length: 13 }, (_, idx) => getCellStr(c[idx]));
+          return Array.from({ length: 15 }, (_, idx) => getCellStr(c[idx]));
         });
         const parsedGviz = parseRegionalRows(rawRows);
         if (parsedGviz) return parsedGviz;
@@ -601,12 +613,12 @@ export function getKedeputianWilayahIndex(name: string): number {
 }
 
 const SEGMENT_KEYS = ['PBI APBN', 'PBI APBD', 'PBPU', 'PPU PN', 'PPU', 'BP', 'Belum Terdaftar'] as const;
-const SEGMENT_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober'] as const;
+const SEGMENT_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as const;
 
 function parseSegmentRows(rawRows: string[][]): ParticipantSegmentData | null {
   const parseNum = (val: string) => parseInt((val || '0').replace(/[^0-9-]/g, ''), 10) || 0;
 
-  // Detect active month count (up to 10: Januari..Oktober) from TOTAL row or first regional row
+  // Detect active month count (up to 12: Januari..Desember) from TOTAL row or first regional row
   const refRow =
     rawRows.find((r) => (r[0] || '').trim().toUpperCase() === 'TOTAL') ||
     rawRows.find((r) => {
@@ -625,7 +637,7 @@ function parseSegmentRows(rawRows: string[][]): ParticipantSegmentData | null {
       activeMonthsCount = m + 1;
     }
   }
-  if (activeMonthsCount === 0) activeMonthsCount = 10;
+  if (activeMonthsCount === 0) activeMonthsCount = 11;
 
   const activeMonths = SEGMENT_MONTHS.slice(0, activeMonthsCount);
 
@@ -640,6 +652,8 @@ function parseSegmentRows(rawRows: string[][]): ParticipantSegmentData | null {
     agustus: number;
     september: number;
     oktober: number;
+    november: number;
+    desember: number;
   }> = {};
 
   SEGMENT_KEYS.forEach((k) => {
@@ -653,7 +667,9 @@ function parseSegmentRows(rawRows: string[][]): ParticipantSegmentData | null {
       juli: 0,
       agustus: 0,
       september: 0,
-      oktober: 0
+      oktober: 0,
+      november: 0,
+      desember: 0
     };
   });
 
@@ -755,7 +771,9 @@ function parseSegmentRows(rawRows: string[][]): ParticipantSegmentData | null {
       monthly.juli +
       monthly.agustus +
       monthly.september +
-      monthly.oktober;
+      monthly.oktober +
+      monthly.november +
+      (monthly.desember || 0);
     const percentage = grandTotal > 0 ? (total / grandTotal) * 100 : 0;
 
     return {
@@ -810,7 +828,7 @@ export async function fetchParticipantSegmentData(): Promise<ParticipantSegmentD
     throw new Error('Data segmen kosong');
   } catch (error) {
     console.warn('Could not fetch participant segment data from Google Sheets:', error);
-    // Fallback based on actual sheet "Data Pemanfaatan Per Segmen" up to Oktober 2026
+    // Fallback based on actual sheet "Data Pemanfaatan Per Segmen" up to November 2026
     return {
       segments: [
         {
@@ -818,63 +836,63 @@ export async function fetchParticipantSegmentData(): Promise<ParticipantSegmentD
           fullName: SEGMENT_METADATA['PBPU'].fullName,
           description: SEGMENT_METADATA['PBPU'].description,
           color: SEGMENT_METADATA['PBPU'].color,
-          total: 437183,
-          percentage: 36.85,
-          monthly: { januari: 58915, februari: 55600, maret: 40684, april: 42624, mei: 39005, juni: 40449, juli: 39652, agustus: 36308, september: 38038, oktober: 45908 }
+          total: 476801,
+          percentage: 36.90,
+          monthly: { januari: 58915, februari: 55600, maret: 40684, april: 42624, mei: 39005, juni: 40449, juli: 39652, agustus: 36308, september: 38038, oktober: 45908, november: 39618 }
         },
         {
           segmentName: 'PPU',
           fullName: SEGMENT_METADATA['PPU'].fullName,
           description: SEGMENT_METADATA['PPU'].description,
           color: SEGMENT_METADATA['PPU'].color,
-          total: 305552,
-          percentage: 25.75,
-          monthly: { januari: 40034, februari: 33644, maret: 28158, april: 30428, mei: 29379, juni: 30225, juli: 27285, agustus: 26933, september: 27933, oktober: 31533 }
+          total: 332940,
+          percentage: 25.77,
+          monthly: { januari: 40034, februari: 33644, maret: 28158, april: 30428, mei: 29379, juni: 30225, juli: 27285, agustus: 26933, september: 27933, oktober: 31533, november: 27388 }
         },
         {
           segmentName: 'PBI APBN',
           fullName: SEGMENT_METADATA['PBI APBN'].fullName,
           description: SEGMENT_METADATA['PBI APBN'].description,
           color: SEGMENT_METADATA['PBI APBN'].color,
-          total: 192192,
-          percentage: 16.20,
-          monthly: { januari: 22407, februari: 37876, maret: 17278, april: 19160, mei: 19078, juni: 17886, juli: 14169, agustus: 13377, september: 13709, oktober: 17252 }
+          total: 209625,
+          percentage: 16.22,
+          monthly: { januari: 22407, februari: 37876, maret: 17278, april: 19160, mei: 19078, juni: 17886, juli: 14169, agustus: 13377, september: 13709, oktober: 17252, november: 17433 }
         },
         {
           segmentName: 'PBI APBD',
           fullName: SEGMENT_METADATA['PBI APBD'].fullName,
           description: SEGMENT_METADATA['PBI APBD'].description,
           color: SEGMENT_METADATA['PBI APBD'].color,
-          total: 138407,
-          percentage: 11.67,
-          monthly: { januari: 20432, februari: 16524, maret: 11599, april: 13877, mei: 12988, juni: 11526, juli: 12215, agustus: 11493, september: 11950, oktober: 15803 }
+          total: 150624,
+          percentage: 11.66,
+          monthly: { januari: 20432, februari: 16524, maret: 11599, april: 13877, mei: 12988, juni: 11526, juli: 12215, agustus: 11493, september: 11950, oktober: 15803, november: 12217 }
         },
         {
           segmentName: 'PPU PN',
           fullName: SEGMENT_METADATA['PPU PN'].fullName,
           description: SEGMENT_METADATA['PPU PN'].description,
           color: SEGMENT_METADATA['PPU PN'].color,
-          total: 77174,
-          percentage: 6.51,
-          monthly: { januari: 13906, februari: 11048, maret: 6699, april: 7716, mei: 6938, juni: 6812, juli: 6175, agustus: 5671, september: 5541, oktober: 6668 }
+          total: 82757,
+          percentage: 6.40,
+          monthly: { januari: 13906, februari: 11048, maret: 6699, april: 7716, mei: 6938, juni: 6812, juli: 6175, agustus: 5671, september: 5541, oktober: 6668, november: 5583 }
         },
         {
           segmentName: 'BP',
           fullName: SEGMENT_METADATA['BP'].fullName,
           description: SEGMENT_METADATA['BP'].description,
           color: SEGMENT_METADATA['BP'].color,
-          total: 21641,
-          percentage: 1.82,
-          monthly: { januari: 2163, februari: 1748, maret: 1909, april: 2267, mei: 2177, juni: 2494, juli: 2076, agustus: 2125, september: 2215, oktober: 2467 }
+          total: 23843,
+          percentage: 1.85,
+          monthly: { januari: 2163, februari: 1748, maret: 1909, april: 2267, mei: 2177, juni: 2494, juli: 2076, agustus: 2125, september: 2215, oktober: 2467, november: 2202 }
         },
         {
           segmentName: 'Belum Terdaftar',
           fullName: SEGMENT_METADATA['Belum Terdaftar'].fullName,
           description: SEGMENT_METADATA['Belum Terdaftar'].description,
           color: SEGMENT_METADATA['Belum Terdaftar'].color,
-          total: 14229,
+          total: 15535,
           percentage: 1.20,
-          monthly: { januari: 2392, februari: 1985, maret: 1199, april: 1426, mei: 1470, juni: 716, juli: 1419, agustus: 1200, september: 1135, oktober: 1287 }
+          monthly: { januari: 2392, februari: 1985, maret: 1199, april: 1426, mei: 1470, juni: 716, juli: 1419, agustus: 1200, september: 1135, oktober: 1287, november: 1306 }
         }
       ],
       monthlyData: [
@@ -887,23 +905,24 @@ export async function fetchParticipantSegmentData(): Promise<ParticipantSegmentD
         { bulan: 'Juli', 'PBI APBN': 14169, 'PBI APBD': 12215, 'PBPU': 39652, 'PPU PN': 6175, 'PPU': 27285, 'BP': 2076, 'Belum Terdaftar': 1419, total: 102991 },
         { bulan: 'Agustus', 'PBI APBN': 13377, 'PBI APBD': 11493, 'PBPU': 36308, 'PPU PN': 5671, 'PPU': 26933, 'BP': 2125, 'Belum Terdaftar': 1200, total: 97107 },
         { bulan: 'September', 'PBI APBN': 13709, 'PBI APBD': 11950, 'PBPU': 38038, 'PPU PN': 5541, 'PPU': 27933, 'BP': 2215, 'Belum Terdaftar': 1135, total: 100521 },
-        { bulan: 'Oktober', 'PBI APBN': 17252, 'PBI APBD': 15803, 'PBPU': 45908, 'PPU PN': 6668, 'PPU': 31533, 'BP': 2467, 'Belum Terdaftar': 1287, total: 120918 }
+        { bulan: 'Oktober', 'PBI APBN': 17252, 'PBI APBD': 15803, 'PBPU': 45908, 'PPU PN': 6668, 'PPU': 31533, 'BP': 2467, 'Belum Terdaftar': 1287, total: 120918 },
+        { bulan: 'November', 'PBI APBN': 17433, 'PBI APBD': 12217, 'PBPU': 39618, 'PPU PN': 5583, 'PPU': 27388, 'BP': 2202, 'Belum Terdaftar': 1306, total: 105747 }
       ],
       regionalSegments: [
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH I', romanId: 'I', 'PBI APBN': 6722, 'PBI APBD': 6006, 'PBPU': 14931, 'PPU PN': 4516, 'PPU': 8777, 'BP': 1102, 'Belum Terdaftar': 1131, total: 43185, percentage: 3.64 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH II', romanId: 'II', 'PBI APBN': 9225, 'PBI APBD': 7014, 'PBPU': 21784, 'PPU PN': 4695, 'PPU': 14180, 'BP': 986, 'Belum Terdaftar': 904, total: 58788, percentage: 4.96 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH III', romanId: 'III', 'PBI APBN': 15856, 'PBI APBD': 8528, 'PBPU': 20537, 'PPU PN': 5575, 'PPU': 10664, 'BP': 1255, 'Belum Terdaftar': 288, total: 62703, percentage: 5.29 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH IV', romanId: 'IV', 'PBI APBN': 31658, 'PBI APBD': 36448, 'PBPU': 91715, 'PPU PN': 13862, 'PPU': 84279, 'BP': 4586, 'Belum Terdaftar': 1882, total: 264430, percentage: 22.29 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH V', romanId: 'V', 'PBI APBN': 52495, 'PBI APBD': 35496, 'PBPU': 131318, 'PPU PN': 15856, 'PPU': 88722, 'BP': 5231, 'Belum Terdaftar': 998, total: 330116, percentage: 27.83 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VI', romanId: 'VI', 'PBI APBN': 36610, 'PBI APBD': 15553, 'PBPU': 79169, 'PPU PN': 13307, 'PPU': 43931, 'BP': 3755, 'Belum Terdaftar': 8463, total: 200788, percentage: 16.92 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VII', romanId: 'VII', 'PBI APBN': 24668, 'PBI APBD': 16544, 'PBPU': 43227, 'PPU PN': 7319, 'PPU': 28183, 'BP': 2506, 'Belum Terdaftar': 307, total: 122754, percentage: 10.35 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VIII', romanId: 'VIII', 'PBI APBN': 4367, 'PBI APBD': 4673, 'PBPU': 8202, 'PPU PN': 2580, 'PPU': 8219, 'BP': 400, 'Belum Terdaftar': 52, total: 28493, percentage: 2.40 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH IX', romanId: 'IX', 'PBI APBN': 4681, 'PBI APBD': 3728, 'PBPU': 9630, 'PPU PN': 3680, 'PPU': 5473, 'BP': 866, 'Belum Terdaftar': 64, total: 28122, percentage: 2.37 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH X', romanId: 'X', 'PBI APBN': 1755, 'PBI APBD': 1501, 'PBPU': 4866, 'PPU PN': 2284, 'PPU': 3454, 'BP': 297, 'Belum Terdaftar': 22, total: 14179, percentage: 1.20 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH XI', romanId: 'XI', 'PBI APBN': 3190, 'PBI APBD': 2690, 'PBPU': 10563, 'PPU PN': 2579, 'PPU': 8740, 'BP': 553, 'Belum Terdaftar': 101, total: 28416, percentage: 2.40 },
-        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH XII', romanId: 'XII', 'PBI APBN': 965, 'PBI APBD': 226, 'PBPU': 1241, 'PPU PN': 921, 'PPU': 930, 'BP': 104, 'Belum Terdaftar': 17, total: 4404, percentage: 0.37 }
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH I', romanId: 'I', 'PBI APBN': 7287, 'PBI APBD': 6611, 'PBPU': 16191, 'PPU PN': 4827, 'PPU': 9596, 'BP': 1223, 'Belum Terdaftar': 1151, total: 46886, percentage: 3.63 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH II', romanId: 'II', 'PBI APBN': 10107, 'PBI APBD': 7665, 'PBPU': 24010, 'PPU PN': 5098, 'PPU': 15612, 'BP': 1080, 'Belum Terdaftar': 920, total: 64492, percentage: 4.99 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH III', romanId: 'III', 'PBI APBN': 17261, 'PBI APBD': 9323, 'PBPU': 22526, 'PPU PN': 6002, 'PPU': 11635, 'BP': 1385, 'Belum Terdaftar': 302, total: 68434, percentage: 5.30 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH IV', romanId: 'IV', 'PBI APBN': 34449, 'PBI APBD': 39823, 'PBPU': 100271, 'PPU PN': 14971, 'PPU': 92194, 'BP': 5060, 'Belum Terdaftar': 1946, total: 288714, percentage: 22.34 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH V', romanId: 'V', 'PBI APBN': 57188, 'PBI APBD': 38628, 'PBPU': 142977, 'PPU PN': 17001, 'PPU': 96287, 'BP': 5791, 'Belum Terdaftar': 1066, total: 358938, percentage: 27.78 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VI', romanId: 'VI', 'PBI APBN': 40212, 'PBI APBD': 16668, 'PBPU': 86048, 'PPU PN': 14069, 'PPU': 47594, 'BP': 4081, 'Belum Terdaftar': 9545, total: 218217, percentage: 16.89 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VII', romanId: 'VII', 'PBI APBN': 26902, 'PBI APBD': 18029, 'PBPU': 47100, 'PPU PN': 7859, 'PPU': 30815, 'BP': 2778, 'Belum Terdaftar': 333, total: 133816, percentage: 10.36 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH VIII', romanId: 'VIII', 'PBI APBN': 4633, 'PBI APBD': 4953, 'PBPU': 8947, 'PPU PN': 2741, 'PPU': 8959, 'BP': 435, 'Belum Terdaftar': 54, total: 30722, percentage: 2.38 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH IX', romanId: 'IX', 'PBI APBN': 5118, 'PBI APBD': 4066, 'PBPU': 10481, 'PPU PN': 3974, 'PPU': 5961, 'BP': 955, 'Belum Terdaftar': 72, total: 30627, percentage: 2.37 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH X', romanId: 'X', 'PBI APBN': 1916, 'PBI APBD': 1666, 'PBPU': 5275, 'PPU PN': 2458, 'PPU': 3749, 'BP': 330, 'Belum Terdaftar': 24, total: 15418, percentage: 1.19 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH XI', romanId: 'XI', 'PBI APBN': 3507, 'PBI APBD': 2935, 'PBPU': 11606, 'PPU PN': 2756, 'PPU': 9541, 'BP': 611, 'Belum Terdaftar': 105, total: 31061, percentage: 2.40 },
+        { kedeputianWilayah: 'KEDEPUTIAN WILAYAH XII', romanId: 'XII', 'PBI APBN': 1045, 'PBI APBD': 257, 'PBPU': 1369, 'PPU PN': 1001, 'PPU': 997, 'BP': 114, 'Belum Terdaftar': 17, total: 4800, percentage: 0.37 }
       ],
-      grandTotal: 1186378
+      grandTotal: 1292125
     };
   }
 }

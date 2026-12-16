@@ -81,7 +81,7 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
   }, [monthlyData]);
 
   const segmentPeriodLabel = useMemo(() => {
-    if (monthlyData.length === 0) return 'Januari – Oktober 2026';
+    if (monthlyData.length === 0) return 'Januari – November 2026';
     const first = monthlyData[0].bulan.trim();
     const last = monthlyData[monthlyData.length - 1].bulan.trim();
     return first === last ? `${first} 2026` : `${first} – ${last} 2026`;
@@ -304,7 +304,7 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
                             </span>
                           </div>
                           <span className="text-[10px] text-slate-400 block mt-0.5">
-                            rata-rata {(seg.total / (monthlyData.length || 10)).toLocaleString('id-ID', { maximumFractionDigits: 0 })} / bln
+                            rata-rata {(seg.total / (monthlyData.length || 11)).toLocaleString('id-ID', { maximumFractionDigits: 0 })} / bln
                           </span>
                         </div>
                       </div>
@@ -429,13 +429,13 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
                       <p className="text-xs text-blue-800 mt-1 leading-relaxed">
                         Segmen <strong>PBPU (Peserta Mandiri)</strong> menjadi kelompok pemanfaat terbanyak dengan{' '}
                         <strong>
-                          {new Intl.NumberFormat('id-ID').format(segments.find(s => s.segmentName === 'PBPU')?.total || 437183)} pemanfaatan ({((segments.find(s => s.segmentName === 'PBPU')?.percentage || 36.85)).toFixed(1)}%)
+                          {new Intl.NumberFormat('id-ID').format(segments.find(s => s.segmentName === 'PBPU')?.total || 476801)} pemanfaatan ({((segments.find(s => s.segmentName === 'PBPU')?.percentage || 36.90)).toFixed(1)}%)
                         </strong>, diikuti oleh <strong>PPU (Pekerja Swasta/BUMN)</strong> sebesar{' '}
                         <strong>
-                          {new Intl.NumberFormat('id-ID').format(segments.find(s => s.segmentName === 'PPU')?.total || 305552)} pemanfaatan ({((segments.find(s => s.segmentName === 'PPU')?.percentage || 25.75)).toFixed(1)}%)
+                          {new Intl.NumberFormat('id-ID').format(segments.find(s => s.segmentName === 'PPU')?.total || 332940)} pemanfaatan ({((segments.find(s => s.segmentName === 'PPU')?.percentage || 25.77)).toFixed(1)}%)
                         </strong>. Bersama-sama, kedua kelompok pekerja ini menyumbang lebih dari{' '}
                         <strong>
-                          {(((segments.find(s => s.segmentName === 'PBPU')?.percentage || 36.85) + (segments.find(s => s.segmentName === 'PPU')?.percentage || 25.75))).toFixed(1)}%
+                          {(((segments.find(s => s.segmentName === 'PBPU')?.percentage || 36.90) + (segments.find(s => s.segmentName === 'PPU')?.percentage || 25.77))).toFixed(1)}%
                         </strong> dari total seluruh panggilan ke CC 165.
                       </p>
                     </div>
@@ -461,7 +461,7 @@ export function ParticipantSegmentBreakdown({ segmentData }: ParticipantSegmentB
               </div>
             </div>
 
-            <div className="w-full h-[430px] bg-slate-50/60 p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <div className="w-full h-[460px] bg-slate-50/60 p-4 rounded-xl border border-slate-200 shadow-2xs">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart 
                   layout="vertical"

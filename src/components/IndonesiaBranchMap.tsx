@@ -72,8 +72,10 @@ export function IndonesiaBranchMap({
     return s.size || 37;
   }, [branches]);
 
+  const hasDecember = useMemo(() => branches.some(b => (b.desember || 0) > 0), [branches]);
+  const hasNovember = useMemo(() => branches.some(b => b.november > 0), [branches]);
   const hasOctober = useMemo(() => branches.some(b => b.oktober > 0), [branches]);
-  const monthCount = hasOctober ? 10 : 9;
+  const monthCount = hasDecember ? 12 : hasNovember ? 11 : hasOctober ? 10 : 9;
 
   // Center coordinates calculation based on selected region or nationwide
   const { mapCenter, mapZoom } = useMemo(() => {
@@ -273,7 +275,7 @@ export function IndonesiaBranchMap({
                       </div>
 
                       {/* Mini Monthly Breakdown */}
-                      <div className="text-[10px] text-slate-600 grid grid-cols-5 gap-1 text-center bg-slate-100/70 p-1.5 rounded-md">
+                      <div className="text-[10px] text-slate-600 grid grid-cols-6 gap-1 text-center bg-slate-100/70 p-1.5 rounded-md">
                         <div><span className="text-slate-400 block">Jan</span>{branch.januari.toLocaleString('id-ID')}</div>
                         <div><span className="text-slate-400 block">Feb</span>{branch.februari.toLocaleString('id-ID')}</div>
                         <div><span className="text-slate-400 block">Mar</span>{branch.maret.toLocaleString('id-ID')}</div>
@@ -284,6 +286,12 @@ export function IndonesiaBranchMap({
                         <div><span className="text-slate-400 block">Agu</span>{branch.agustus.toLocaleString('id-ID')}</div>
                         <div><span className="text-slate-400 block">Sep</span>{branch.september.toLocaleString('id-ID')}</div>
                         <div><span className="text-slate-400 block">Okt</span>{branch.oktober.toLocaleString('id-ID')}</div>
+                        {hasNovember && (
+                          <div><span className="text-slate-400 block">Nov</span>{branch.november.toLocaleString('id-ID')}</div>
+                        )}
+                        {hasDecember && (
+                          <div><span className="text-slate-400 block">Des</span>{(branch.desember || 0).toLocaleString('id-ID')}</div>
+                        )}
                       </div>
                     </div>
                   </Popup>
