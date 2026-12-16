@@ -26,14 +26,14 @@ interface CategoryBreakdownProps {
   periodLabel?: string;
 }
 
-export function CategoryBreakdown({ categoryData, categoryTotals, periodLabel = 'Januari sd Oktober 2026' }: CategoryBreakdownProps) {
+export function CategoryBreakdown({ categoryData, categoryTotals, periodLabel = 'Januari sd November 2026' }: CategoryBreakdownProps) {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'informasi' | 'permintaan' | 'pengaduan'>('all');
 
-  // Official Category Totals from Spreadsheet sheet "topik voice"
-  const officialInfoTotal = categoryData.totals?.informasi || categoryTotals?.info || 1172672;
-  const officialReqTotal = categoryData.totals?.permintaan || categoryTotals?.req || 158305;
-  const officialCompTotal = categoryData.totals?.pengaduan || categoryTotals?.comp || 12896;
-  const officialGrandTotal = categoryData.totals?.total || (officialInfoTotal + officialReqTotal + officialCompTotal) || 1343873;
+  // Sinkronisasi Total Pemanfaatan Kategori dengan rekapitulasi Traffic Call CC 165
+  const officialInfoTotal = categoryTotals?.info || categoryData.totals?.informasi || 1281641;
+  const officialReqTotal = categoryTotals?.req || categoryData.totals?.permintaan || 172127;
+  const officialCompTotal = categoryTotals?.comp || categoryData.totals?.pengaduan || 14141;
+  const officialGrandTotal = (officialInfoTotal + officialReqTotal + officialCompTotal) || categoryData.totals?.total || 1467909;
 
   const categories = [
     {

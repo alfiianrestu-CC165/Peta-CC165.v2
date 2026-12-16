@@ -44,7 +44,8 @@ export const DEFAULT_TRAFFIC_CALL_DATA: DataRow[] = [
   { rowNumber: 9, bulan: 'Agustus 2026', panggilanMasuk: 123202, panggilanDijawab: 121848, panggilanTidakTerjawab: 1354, persenDijawab: '98,90%', rataWaktu: '0:04:03', dijawabKurang20: '93,92%', informasi: 96106, permintaan: 13415, pengaduan: 1363, total: 110884, tuntas: 110512, persenTuntas: '99,66%', disposisi: 372, persenDisposisi: '0,34%', kategoriLainnya: 10964 },
   { rowNumber: 10, bulan: 'September 2026', panggilanMasuk: 130096, panggilanDijawab: 128812, panggilanTidakTerjawab: 1284, persenDijawab: '99,01%', rataWaktu: '0:04:04', dijawabKurang20: '95,63%', informasi: 101691, permintaan: 12543, pengaduan: 1891, total: 116125, tuntas: 115796, persenTuntas: '99,72%', disposisi: 329, persenDisposisi: '0,28%', kategoriLainnya: 12687 },
   { rowNumber: 11, bulan: 'Oktober 2026', panggilanMasuk: 163481, panggilanDijawab: 159322, panggilanTidakTerjawab: 4159, persenDijawab: '97,46%', rataWaktu: '0:04:02', dijawabKurang20: '86,03%', informasi: 123464, permintaan: 15446, pengaduan: 1731, total: 140641, tuntas: 140141, persenTuntas: '99,64%', disposisi: 500, persenDisposisi: '0,36%', kategoriLainnya: 18681 },
-  { rowNumber: 12, bulan: 'Total/Rata-Rata', panggilanMasuk: 1533747, panggilanDijawab: 1494398, panggilanTidakTerjawab: 39349, persenDijawab: '97,43%', rataWaktu: '0:04:02', dijawabKurang20: '89,44%', informasi: 1173356, permintaan: 158305, pengaduan: 12908, total: 1344569, tuntas: 1339455, persenTuntas: '99,62%', disposisi: 5114, persenDisposisi: '0,38%', kategoriLainnya: 149829 },
+  { rowNumber: 12, bulan: 'November 2026', panggilanMasuk: 142068, panggilanDijawab: 140207, panggilanTidakTerjawab: 1861, persenDijawab: '98,69%', rataWaktu: '0:03:57', dijawabKurang20: '92,75%', informasi: 108285, permintaan: 13822, pengaduan: 1233, total: 123340, tuntas: 122901, persenTuntas: '99,64%', disposisi: 439, persenDisposisi: '0,36%', kategoriLainnya: 16867 },
+  { rowNumber: 13, bulan: 'Total/Rata-Rata', panggilanMasuk: 1675815, panggilanDijawab: 1634605, panggilanTidakTerjawab: 41210, persenDijawab: '97,54%', rataWaktu: '0:04:01', dijawabKurang20: '89,74%', informasi: 1281641, permintaan: 172127, pengaduan: 14141, total: 1467909, tuntas: 1462356, persenTuntas: '99,62%', disposisi: 5553, persenDisposisi: '0,38%', kategoriLainnya: 166696 },
 ];
 
 // Metadata definitions for 7 segments
@@ -86,34 +87,34 @@ export const SEGMENT_METADATA: Record<string, { fullName: string; description: s
   }
 };
 
-// Fallback data matching sheet "topik voice"
-const DEFAULT_CATEGORY_DATA: CategoryBreakdownData = {
+// Fallback data matching sheet "topik voice" (sd November 2026)
+export const DEFAULT_CATEGORY_DATA: CategoryBreakdownData = {
   informasi: [
-    { topik: 'Perbaikan data identitas peserta (NIK, nama, tanggal lahir, jenis kelamin dan alamat)', jumlah: 218266, persen: '18,61%', persenVal: 18.61 },
-    { topik: 'Prosedur Perubahan Segmen Kepesertaan', jumlah: 167878, persen: '14,32%', persenVal: 14.32 },
-    { topik: 'Cek Tagihan/Pembayaran', jumlah: 98074, persen: '8,36%', persenVal: 8.36 },
-    { topik: 'Kanal Layanan', jumlah: 88842, persen: '7,58%', persenVal: 7.58 },
-    { topik: 'Tata Cara Pembayaran Iuran', jumlah: 85546, persen: '7,29%', persenVal: 7.29 }
+    { topik: 'Perbaikan data identitas peserta (NIK, nama, tanggal lahir, jenis kelamin dan alamat)', jumlah: 237038, persen: '18,50%', persenVal: 18.50 },
+    { topik: 'Prosedur Perubahan Segmen Kepesertaan', jumlah: 182957, persen: '14,28%', persenVal: 14.28 },
+    { topik: 'Cek Tagihan/Pembayaran', jumlah: 107626, persen: '8,40%', persenVal: 8.40 },
+    { topik: 'Kanal Layanan', jumlah: 96745, persen: '7,55%', persenVal: 7.55 },
+    { topik: 'Tata Cara Pembayaran Iuran', jumlah: 93691, persen: '7,31%', persenVal: 7.31 }
   ],
   pengaduan: [
-    { topik: 'Aplikasi Mobile JKN sulit diakses (registrasi)', jumlah: 4003, persen: '31,04%', persenVal: 31.04 },
-    { topik: 'Gangguan antrean melalui aplikasi mobile JKN', jumlah: 1969, persen: '15,27%', persenVal: 15.27 },
-    { topik: 'Data pembayaran iuran belum masuk FTP', jumlah: 906, persen: '7,03%', persenVal: 7.03 },
-    { topik: 'Non-aktif karena Iuran dengan status pembayaran lunas', jumlah: 880, persen: '6,82%', persenVal: 6.82 },
-    { topik: 'Kendala Aplikasi E Dabu', jumlah: 620, persen: '4,81%', persenVal: 4.81 }
+    { topik: 'Aplikasi Mobile JKN sulit diakses (registrasi)', jumlah: 4618, persen: '32,68%', persenVal: 32.68 },
+    { topik: 'Gangguan antrean melalui aplikasi mobile JKN', jumlah: 2068, persen: '14,64%', persenVal: 14.64 },
+    { topik: 'Data pembayaran iuran belum masuk FTP', jumlah: 929, persen: '6,58%', persenVal: 6.58 },
+    { topik: 'Non-aktif karena Iuran dengan status pembayaran lunas', jumlah: 904, persen: '6,40%', persenVal: 6.40 },
+    { topik: 'Kendala Aplikasi E Dabu', jumlah: 649, persen: '4,59%', persenVal: 4.59 }
   ],
   permintaan: [
-    { topik: 'Perubahan Identitas (No Hp)', jumlah: 44599, persen: '28,17%', persenVal: 28.17 },
-    { topik: 'Perubahan Segmen', jumlah: 30388, persen: '19,20%', persenVal: 19.20 },
-    { topik: 'Penambahan Anggota Keluarga', jumlah: 19190, persen: '12,12%', persenVal: 12.12 },
-    { topik: 'Perubahan Identitas (Email)', jumlah: 12561, persen: '7,93%', persenVal: 7.93 },
-    { topik: 'Perubahan Nama Bayi', jumlah: 11148, persen: '7,04%', persenVal: 7.04 }
+    { topik: 'Perubahan Identitas (No Hp)', jumlah: 48161, persen: '27,98%', persenVal: 27.98 },
+    { topik: 'Perubahan Segmen', jumlah: 33289, persen: '19,34%', persenVal: 19.34 },
+    { topik: 'Penambahan Anggota Keluarga', jumlah: 20854, persen: '12,11%', persenVal: 12.11 },
+    { topik: 'Perubahan Identitas (Email)', jumlah: 13352, persen: '7,76%', persenVal: 7.76 },
+    { topik: 'Aktivasi Kartu', jumlah: 12176, persen: '7,07%', persenVal: 7.07 }
   ],
   totals: {
-    informasi: 1172672,
-    permintaan: 158305,
-    pengaduan: 12896,
-    total: 1343873
+    informasi: 1280958,
+    permintaan: 172135,
+    pengaduan: 14129,
+    total: 1467222
   }
 };
 
@@ -260,10 +261,10 @@ export async function fetchSheetData(): Promise<DataRow[]> {
 function parseCategoryRows(rawRows: string[][]): CategoryBreakdownData | null {
   let currentCategory: 'informasi' | 'pengaduan' | 'permintaan' | '' = '';
   const totals = {
-    informasi: 1172672,
-    permintaan: 158305,
-    pengaduan: 12896,
-    total: 1343873
+    informasi: 1280958,
+    permintaan: 172135,
+    pengaduan: 14129,
+    total: 1467222
   };
 
   const result: CategoryBreakdownData = {

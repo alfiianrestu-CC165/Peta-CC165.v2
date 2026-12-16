@@ -171,9 +171,9 @@ export function VoiceDashboard({
     );
     if (monthlyRows.length === 0) {
       return {
-        full: 'Januari - Oktober 2026',
-        short: 'Jan - Okt 2026',
-        sd: 'Januari sd Oktober 2026'
+        full: 'Januari - November 2026',
+        short: 'Jan - Nov 2026',
+        sd: 'Januari sd November 2026'
       };
     }
     const first = monthlyRows[0].bulan.trim();
@@ -209,6 +209,11 @@ export function VoiceDashboard({
   const reqPctFormatted = formatPct(categoryStackedData.reqPct);
   const compPctFormatted = formatPct(categoryStackedData.compPct);
   const otherPctFormatted = formatPct(categoryStackedData.otherPct ?? 0);
+  const compositionTotal =
+    (categoryStackedData.info || 0) +
+    (categoryStackedData.req || 0) +
+    (categoryStackedData.comp || 0) +
+    (categoryStackedData.other || 0);
 
   // Dynamic Insight & Result Metrics for Ringkasan & Kategori
   const insightMetrics = useMemo(() => {
@@ -501,7 +506,7 @@ export function VoiceDashboard({
                 </p>
               </div>
               <span className="text-[10px] font-bold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100/80 shrink-0">
-                Total: {new Intl.NumberFormat('id-ID').format(categoryStackedData.total || 1494398)}
+                Total: {new Intl.NumberFormat('id-ID').format(compositionTotal || categoryStackedData.total || 1634605)}
               </span>
             </div>
 
@@ -656,9 +661,11 @@ export function VoiceDashboard({
             </div>
           </div>
 
-          <div className="pt-3 mt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Dominasi utama: <strong className="text-blue-700 font-semibold">Kategori Informasi</strong></span>
-            <span className="text-slate-400">{infoPctFormatted}% dari total</span>
+          <div className="pt-3 mt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between gap-2">
+            <span>Dominasi utama: <strong className="text-blue-700 font-semibold">Kategori Informasi</strong> ({infoPctFormatted}%)</span>
+            <span className="font-semibold text-slate-700 shrink-0">
+              Total 4 Kategori: {new Intl.NumberFormat('id-ID').format(compositionTotal || categoryStackedData.total || 1634605)}
+            </span>
           </div>
         </div>
 
@@ -749,7 +756,7 @@ export function VoiceDashboard({
               Data Lengkap Panggilan CC 165
             </h3>
             <span className="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-semibold border border-blue-100">
-              {filteredData.filter(d => !d.bulan.toLowerCase().includes('total') && !d.bulan.toLowerCase().includes('rata-rata')).length || 10} Bulan
+              {filteredData.filter(d => !d.bulan.toLowerCase().includes('total') && !d.bulan.toLowerCase().includes('rata-rata')).length || 11} Bulan
             </span>
           </div>
 

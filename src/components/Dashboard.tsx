@@ -2,7 +2,9 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { DataRow, CategoryBreakdownData, RegionalData, ParticipantSegmentData, SatisfactionSurveyData, SocialMediaData } from '../types';
 import { 
   fetchSheetData, 
+  DEFAULT_TRAFFIC_CALL_DATA,
   fetchCategoryBreakdown, 
+  DEFAULT_CATEGORY_DATA,
   fetchRegionalData, 
   fetchParticipantSegmentData, 
   fetchSatisfactionSurveyData, 
@@ -39,12 +41,8 @@ export interface DashboardProps {
 }
 
 export function Dashboard({ user, onLogout }: DashboardProps = {}) {
-  const [data, setData] = useState<DataRow[]>([]);
-  const [categoryData, setCategoryData] = useState<CategoryBreakdownData>({
-    informasi: [],
-    pengaduan: [],
-    permintaan: []
-  });
+  const [data, setData] = useState<DataRow[]>(DEFAULT_TRAFFIC_CALL_DATA);
+  const [categoryData, setCategoryData] = useState<CategoryBreakdownData>(DEFAULT_CATEGORY_DATA);
   const [regionalData, setRegionalData] = useState<RegionalData>({
     regions: [],
     branches: [],
